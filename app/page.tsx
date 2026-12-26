@@ -31,6 +31,7 @@ function toParams(query: Query, change: { decade?: number | null; page?: number 
   const params = new URLSearchParams();
   const decade = change.decade === undefined ? query.decade : change.decade;
   if (query.q) params.set("q", query.q);
+  if (query.director) params.set("director", query.director);
   if (query.sort !== "popular") params.set("sort", query.sort);
   if (decade) params.set("decade", String(decade));
   if (query.tag) params.set("tag", query.tag);
@@ -47,6 +48,7 @@ async function Archive({ searchParams, title }: { searchParams: PageProps<"/">["
   const { films, total, page, pages } = searchCatalog(query);
   const values: Values = {
     q: query.q,
+    director: query.director ?? "",
     sort: query.sort,
     decade: query.decade ? String(query.decade) : "",
     tag: query.tag ?? "",
@@ -68,6 +70,7 @@ async function Archive({ searchParams, title }: { searchParams: PageProps<"/">["
         <div className="results-head">
           <p role="status">
             {total ? `Знайдено ${formatNumber(total)} ${plural(total, FILM_FORMS)}` : "Нічого не знайдено"}
+            {query.director && `, режисура: ${query.director}`}
             {pages > 1 && `, сторінка ${page} з ${formatNumber(pages)}`}
           </p>
           <HideSeen />

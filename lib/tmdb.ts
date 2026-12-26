@@ -20,7 +20,6 @@ type Details = {
   id: number;
   overview: string;
   tagline: string;
-  title: string;
   backdrop_path: string | null;
   videos: { results: Video[] };
   credits: { cast: { id: number; name: string; character: string }[] };
@@ -59,21 +58,20 @@ async function details(tmdbId: number) {
   "use cache";
   cacheLife("days");
   const data = await tmdb<Details>(`/movie/${tmdbId}`, {
-    language: "uk-UA",
+    language: "en-US", // акторів і ролі показуємо англійською, а український опис беремо з перекладів
     append_to_response: "videos,credits,translations,images,watch/providers",
     include_video_language: "uk,en,null",
     include_image_language: "null", // лише кадри без написів
   });
-  const english = data.translations.translations.find((t) => t.iso_639_1 === "en" && t.data.overview)?.data.overview;
+  const overview = (lang: string) =>
+    data.translations.translations.find((t) => t.iso_639_1 === lang && t.data.overview)?.data.overview ?? "";
   const rank = (v: Video) =>
     (v.type === "Trailer" ? 4 : 0) + (v.official ? 1 : 0) + (v.iso_639_1 === "uk" ? 2 : 0);
   const trailer = data.videos.results
     .filter((v) => v.site === "YouTube" && (v.type === "Trailer" || v.type === "Teaser"))
     .sort((a, b) => rank(b) - rank(a))[0];
   return {
-    title: data.title,
-    overview: data.overview || english || "",
-    overviewLang: data.overview ? "uk" : "en",
+    overview: { uk: overview("uk"), en: overview("en") || data.overview },
     trailer: trailer?.key ?? null,
     stills: data.images.backdrops.slice(0, MAX_STILLS).map((image) => image.file_path),
     watch: whereToWatch(data["watch/providers"].results[COUNTRY]),

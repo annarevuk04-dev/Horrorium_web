@@ -10,6 +10,7 @@ export type WikiInfo = { intro: { text: string; lang: "uk" | "en" } | null; fact
 
 const MAX_FACTS = 8;
 const ENOUGH_FACTS = 4;
+const GOOD_INTRO = 150;
 
 // Беремо лише розділи про створення фільму та його вплив. «Сюжет» пропускаємо, щоб не було спойлерів.
 const GOOD_SECTIONS = {
@@ -154,7 +155,8 @@ async function loadWiki(id: string): Promise<WikiInfo> {
     pages.push({ ...page, lang: article.lang });
     facts = [...facts, ...page.facts].slice(0, MAX_FACTS);
   }
-  const withIntro = pages.find((page) => page.intro);
+  // Українські статті часто починаються одним коротким реченням. Тоді краще взяти змістовніший вступ з англійської.
+  const withIntro = pages.find((page) => page.intro.length >= GOOD_INTRO) ?? pages.find((page) => page.intro);
   return { intro: withIntro ? { text: withIntro.intro, lang: withIntro.lang } : null, facts, articles };
 }
 
@@ -182,4 +184,13 @@ export async function ukrainianFacts({ facts, articles }: WikiInfo) {
     translated: !!texts?.length,
     missing: texts ? 0 : english.length,
   };
+}
+
+/** Вступ статті українською, за потреби перекладений. null, якщо вступу немає або перекласти не вдалося. */
+export async function ukrainianIntro({ intro, articles }: WikiInfo) {
+  const article = articles.find(({ lang }) => lang === intro?.lang);
+  if (!intro || !article) return null;
+  if (intro.lang === "uk") return { text: intro.text, article, translated: false };
+  const text = (await toUkrainian(article.title, [intro.text]))?.[0];
+  return text ? { text, article, translated: true } : null;
 }

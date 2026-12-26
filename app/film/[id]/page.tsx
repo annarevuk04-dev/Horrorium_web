@@ -12,7 +12,7 @@ import { COUNTRIES, GENRES, TAGS, altTitle, displayTitle, formatNumber, formatRa
 import { recommend } from "@/lib/recommend";
 import { getDetails } from "@/lib/tmdb";
 import type { Film } from "@/lib/types";
-import { getWiki, ukrainianFacts } from "@/lib/wikipedia";
+import { getWiki, ukrainianFacts, ukrainianIntro } from "@/lib/wikipedia";
 
 type Props = PageProps<"/film/[id]">;
 
@@ -59,7 +59,7 @@ async function FilmView({ params }: Pick<Props, "params">) {
               <p>
                 Режисура:{" "}
                 {film.directors.map((name, i) => (
-                  <span key={name}>{i > 0 && ", "}<Link href={`/?q=${encodeURIComponent(name)}`}>{name}</Link></span>
+                  <span key={name}>{i > 0 && ", "}<Link href={`/?director=${encodeURIComponent(name)}`}>{name}</Link></span>
                 ))}
               </p>
             )}
@@ -96,17 +96,26 @@ async function FilmView({ params }: Pick<Props, "params">) {
 
 async function About({ film }: { film: Film }) {
   const [details, wiki] = await Promise.all([getDetails(film.tmdb), getWiki(film.id)]);
-  const about = details?.overview ? { text: details.overview, lang: details.overviewLang } : wiki?.intro;
+  // Опис із TMDB перекладати за допомогою ШІ не можна, тож без українського беремо вступ із Вікіпедії.
+  const intro = !details?.overview.uk && wiki ? await ukrainianIntro(wiki) : null;
+  const uk = details?.overview.uk || intro?.text;
+  const en = details?.overview.en || wiki?.intro?.text;
   const search = `${film.title} ${film.year} trailer`;
   return (
     <>
       <div>
         <section>
           <h2>Про фільм</h2>
-          {about ? (
-            <p className="prose" lang={about.lang}>{about.text}</p>
+          {uk || en ? (
+            <p className="prose" lang={uk ? "uk" : "en"}>{uk || en}</p>
           ) : (
             <p>{wiki ? "Опису цього фільму поки немає." : "Вікіпедія зараз не відповідає. Онови сторінку за хвилину."}</p>
+          )}
+          {intro && (
+            <p className="sources">
+              {intro.translated && "Перекладено автоматично, можливі неточності. "}
+              Джерело: <a href={intro.article.url} target="_blank" rel="noreferrer">{intro.article.title} ({intro.translated ? "англійською" : "українською"})</a>
+            </p>
           )}
         </section>
         {details && <WhereToWatch watch={details.watch} />}
@@ -125,7 +134,7 @@ async function About({ film }: { film: Film }) {
         {!!details?.cast.length && (
           <section>
             <h2>У ролях</h2>
-            <ul className="cast">
+            <ul className="cast" lang="en">
               {details.cast.map((person) => (
                 <li key={person.id}><strong>{person.name}</strong>{person.character && <span>{person.character}</span>}</li>
               ))}

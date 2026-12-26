@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-export type Values = Record<"q" | "sort" | "decade" | "tag" | "genre" | "country" | "rating" | "votes", string>;
+export type Values = Record<"q" | "director" | "sort" | "decade" | "tag" | "genre" | "country" | "rating" | "votes", string>;
 type Options = Record<"sorts" | "tags" | "genres" | "countries", [string, string][]>;
 
 type Props = { values: Values; options: Options; active: boolean; autoVotes: string; title: React.ReactNode; shelf: React.ReactNode };
@@ -39,11 +39,12 @@ export function Filters({ values, options, active, autoVotes, title, shelf }: Pr
       <div className="home-head">
         {title}
         <div className="search">
-          <input type="search" name="q" defaultValue={values.q} placeholder="Назва або режисер" aria-label="Пошук за назвою або режисером" />
+          <input type="search" name="q" defaultValue={values.q} placeholder="Назва фільму" aria-label="Пошук за назвою фільму" />
           <button type="submit" className="button primary">Знайти</button>
         </div>
       </div>
       {shelf}
+      {values.director && <input type="hidden" name="director" value={values.director} />}
       {values.decade && <input type="hidden" name="decade" value={values.decade} />}
       {/* Рейка під полицею: фільтри вставлені в неї, як цінники */}
       <div className="fields rail" data-open={open}>

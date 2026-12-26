@@ -23,7 +23,7 @@ function load() {
   const films = JSON.parse(readFileSync(file, "utf8")) as Film[];
   const entries: Entry[] = films.map((film) => {
     const names = [film.title, film.original, film.uk, ...(film.aka ?? [])].filter((n): n is string => !!n).map(normalize);
-    return { film, names, haystack: [...names, ...film.directors.map(normalize)].join(" | ") };
+    return { film, names, haystack: names.join(" | ") };
   });
   return {
     films,
@@ -70,6 +70,7 @@ export type Sort = keyof typeof SORTS;
 
 export type Query = {
   q: string;
+  director?: string; // за посиланням зі сторінки фільму, поля у формі немає
   sort: Sort;
   decade?: number;
   tag?: string;
@@ -83,9 +84,9 @@ export type Query = {
 
 /**
  * Без порога нагорі рейтингу опиняються фільми з десятком захоплених голосів.
- * Коли людина шукає конкретну назву, поріг не потрібен.
+ * Коли людина шукає конкретну назву або всі фільми режисера, поріг не потрібен.
  */
-const defaultVotes = (q: string, sort: Sort) => (q ? 0 : sort === "rating" ? 300 : sort === "obscure" ? 10 : 30);
+const defaultVotes = (exact: boolean, sort: Sort) => (exact ? 0 : sort === "rating" ? 300 : sort === "obscure" ? 10 : 30);
 
 type RawParams = Record<string, string | string[] | undefined>;
 
@@ -99,18 +100,20 @@ export function parseQuery(params: RawParams): Query {
     return Number.isFinite(value) && value > 0 ? value : 0;
   };
   const q = (get("q") ?? "").slice(0, 100);
+  const director = get("director")?.slice(0, 100);
   const rawSort = get("sort");
   const sort: Sort = rawSort && Object.hasOwn(SORTS, rawSort) ? (rawSort as Sort) : "popular";
   const autoVotes = !number("votes");
   return {
     q,
+    director,
     sort,
     decade: number("decade") || undefined,
     tag: get("tag"),
     genre: get("genre"),
     country: get("country"),
     minRating: number("rating"),
-    minVotes: autoVotes ? defaultVotes(q, sort) : number("votes"),
+    minVotes: autoVotes ? defaultVotes(!!(q || director), sort) : number("votes"),
     autoVotes,
     page: Math.max(1, Math.floor(number("page")) || 1),
   };
@@ -135,6 +138,7 @@ function matching(query: Query) {
 
   for (const { film, names, haystack } of catalog().entries) {
     if (film.votes < query.minVotes || film.rating < query.minRating) continue;
+    if (query.director && !film.directors.includes(query.director)) continue;
     if (query.decade && decadeOf(film.year) !== query.decade) continue;
     if (query.tag && !film.tags.includes(query.tag)) continue;
     if (query.genre && !film.genres.includes(query.genre)) continue;
