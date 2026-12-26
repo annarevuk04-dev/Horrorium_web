@@ -38,7 +38,6 @@ function toParams(query: Query, change: { decade?: number | null; page?: number 
   if (query.genre) params.set("genre", query.genre);
   if (query.country) params.set("country", query.country);
   if (query.minRating) params.set("rating", String(query.minRating));
-  if (!query.autoVotes) params.set("votes", String(query.minVotes));
   if (change.page && change.page > 1) params.set("page", String(change.page));
   return params.size ? `/?${params}` : "/";
 }
@@ -55,14 +54,12 @@ async function Archive({ searchParams, title }: { searchParams: PageProps<"/">["
     genre: query.genre ?? "",
     country: query.country ?? "",
     rating: query.minRating ? String(query.minRating) : "",
-    votes: query.autoVotes ? "" : String(query.minVotes),
   };
   const active = toParams(query) !== "/";
 
   return (
     <>
       <Filters key={toParams(query)} title={title} values={values} options={OPTIONS} active={active}
-        autoVotes={query.autoVotes ? (query.minVotes ? `Авто: від ${formatNumber(query.minVotes)}` : "Авто: усі фільми") : "Авто"}
         shelf={<Shelf decades={decades()} first={FIRST_DECADE} selected={query.decade} hrefFor={(decade) => toParams(query, { decade })} />} />
 
       <div className="under-shelf">

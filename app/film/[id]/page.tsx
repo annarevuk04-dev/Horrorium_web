@@ -118,7 +118,7 @@ async function About({ film }: { film: Film }) {
             </p>
           )}
         </section>
-        {details && <WhereToWatch watch={details.watch} />}
+        <WhereToWatch film={film} />
       </div>
       <div>
         <section>
@@ -161,30 +161,19 @@ async function About({ film }: { film: Film }) {
   );
 }
 
-type Watch = NonNullable<Awaited<ReturnType<typeof getDetails>>>["watch"];
-
-/** Прямих посилань на сервіси TMDB не дає, тож кнопка веде на її сторінку з ними. JustWatch треба вказувати за умовами. */
-function WhereToWatch({ watch }: { watch: Watch }) {
+/** Лише посилання: чи є фільм на Megogo, ми не знаємо, а дані JustWatch із TMDB не показуємо, бо їх треба підписувати. */
+function WhereToWatch({ film }: { film: Film }) {
   return (
     <section>
       <h2>Де подивитися</h2>
-      {watch ? (
-        <>
-          <ul className="services">
-            {watch.services.map((service) => (
-              <li key={service.id}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- маленький логотип одразу потрібного розміру */}
-                {service.logo && <img src={`https://image.tmdb.org/t/p/w92${service.logo}`} alt="" width="44" height="44" loading="lazy" />}
-                <span><strong>{service.name}</strong>{service.ways.join(", ")}</span>
-              </li>
-            ))}
-          </ul>
-          <a className="button" href={watch.link} target="_blank" rel="noreferrer">Перейти до перегляду через TMDB</a>
-        </>
-      ) : (
-        <p>Легальних варіантів для України не знайдено.</p>
-      )}
-      <p className="sources">Дані для України: <a href="https://www.justwatch.com" target="_blank" rel="noreferrer">JustWatch</a></p>
+      <div className="watch">
+        <a className="button" href={`https://www.themoviedb.org/movie/${film.tmdb}/watch?locale=UA`} target="_blank" rel="noreferrer">
+          Перейти до перегляду через TMDB
+        </a>
+        <a className="button" href={`https://megogo.net/ua/search-extended?q=${encodeURIComponent(displayTitle(film))}`} target="_blank" rel="noreferrer">
+          Шукати на Megogo
+        </a>
+      </div>
     </section>
   );
 }

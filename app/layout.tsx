@@ -37,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               This product uses the TMDB API but is not endorsed or certified by TMDB.
             </p>
             <p>
-              Facts: <a href="https://www.wikipedia.org">Wikipedia</a>, licensed under{" "}
+              Facts and some descriptions: <a href="https://www.wikipedia.org">Wikipedia</a>, licensed under{" "}
               <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.en">CC BY-SA 4.0</a>.
               Subgenres: <a href="https://www.wikidata.org">Wikidata</a>.
             </p>

@@ -273,13 +273,10 @@ input::placeholder { color: #6b5d58; opacity: 1; }
 .prose { font-size: 1.1875rem; max-width: 60ch; }
 .trailer { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 4px; }
 .trailer-button { background: var(--raised) center / cover; display: grid; place-items: center; }
+.watch { display: inline-grid; gap: .625rem; max-width: 100%; }
 .cast { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 1rem; }
 .cast li { display: grid; }
 .cast span { color: var(--muted); }
-.services { display: flex; flex-wrap: wrap; gap: .625rem; margin-bottom: 1rem; }
-.services li { display: flex; align-items: center; gap: .75rem; background: var(--label); color: var(--ink); border-radius: 2px; padding: .5rem 1rem .5rem .5rem; font-size: .9375rem; line-height: 1.3; }
-.services img { border-radius: 3px; }
-.services strong { display: block; font-size: 1.0625rem; }
 .film-body .stills-section { grid-column: 1 / -1; margin-top: 0; }
 .stills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
 .stills a { display: block; }

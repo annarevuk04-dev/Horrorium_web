@@ -7,15 +7,10 @@ import { FILM_PARTS, toFilm, type TmdbMovie } from "./tmdb-film";
 const TOKEN = process.env.TMDB_TOKEN?.trim();
 export const tmdbEnabled = !!TOKEN;
 
-// Країна, для якої показуємо, де подивитися фільм.
-const COUNTRY = "UA";
-const OFFERS = { flatrate: "за підпискою", free: "безкоштовно", ads: "безкоштовно з рекламою", rent: "оренда", buy: "купівля" };
 const MAX_STILLS = 6;
 
 type Find = { movie_results: { id: number }[] };
 type Video = { key: string; site: string; type: string; official: boolean; iso_639_1: string };
-type Provider = { provider_id: number; provider_name: string; logo_path: string | null };
-type Offers = { link: string } & Partial<Record<keyof typeof OFFERS, Provider[]>>;
 type Details = {
   id: number;
   overview: string;
@@ -24,7 +19,6 @@ type Details = {
   videos: { results: Video[] };
   credits: { cast: { id: number; name: string; character: string }[] };
   images: { backdrops: { file_path: string }[] };
-  "watch/providers": { results: Record<string, Offers | undefined> };
   translations: { translations: { iso_639_1: string; data: { overview: string } }[] };
 };
 type Recommended = { results: { id: number }[] };
@@ -59,7 +53,7 @@ async function details(tmdbId: number) {
   cacheLife("days");
   const data = await tmdb<Details>(`/movie/${tmdbId}`, {
     language: "en-US", // акторів і ролі показуємо англійською, а український опис беремо з перекладів
-    append_to_response: "videos,credits,translations,images,watch/providers",
+    append_to_response: "videos,credits,translations,images",
     include_video_language: "uk,en,null",
     include_image_language: "null", // лише кадри без написів
   });
@@ -74,23 +68,8 @@ async function details(tmdbId: number) {
     overview: { uk: overview("uk"), en: overview("en") || data.overview },
     trailer: trailer?.key ?? null,
     stills: data.images.backdrops.slice(0, MAX_STILLS).map((image) => image.file_path),
-    watch: whereToWatch(data["watch/providers"].results[COUNTRY]),
     cast: data.credits.cast.slice(0, 8).map(({ id, name, character }) => ({ id, name, character })),
   };
-}
-
-/** TMDB групує сервіси за способом перегляду, а нам зручніше навпаки: сервіс і все, що він пропонує. */
-function whereToWatch(offers: Offers | undefined) {
-  if (!offers) return null;
-  const services = new Map<number, { id: number; name: string; logo: string | null; ways: string[] }>();
-  for (const [kind, way] of Object.entries(OFFERS) as [keyof typeof OFFERS, string][]) {
-    for (const { provider_id: id, provider_name: name, logo_path: logo } of offers[kind] ?? []) {
-      const service = services.get(id) ?? { id, name, logo, ways: [] };
-      service.ways.push(way);
-      services.set(id, service);
-    }
-  }
-  return services.size ? { link: offers.link, services: [...services.values()] } : null;
 }
 
 async function recommended(tmdbId: number) {

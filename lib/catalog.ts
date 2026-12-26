@@ -77,8 +77,7 @@ export type Query = {
   genre?: string;
   country?: string;
   minRating: number;
-  minVotes: number;
-  autoVotes: boolean; // поріг голосів вибрали ми, а не людина
+  minVotes: number; // поріг ставимо самі, у формі його немає
   page: number;
 };
 
@@ -103,7 +102,6 @@ export function parseQuery(params: RawParams): Query {
   const director = get("director")?.slice(0, 100);
   const rawSort = get("sort");
   const sort: Sort = rawSort && Object.hasOwn(SORTS, rawSort) ? (rawSort as Sort) : "popular";
-  const autoVotes = !number("votes");
   return {
     q,
     director,
@@ -113,8 +111,7 @@ export function parseQuery(params: RawParams): Query {
     genre: get("genre"),
     country: get("country"),
     minRating: number("rating"),
-    minVotes: autoVotes ? defaultVotes(!!(q || director), sort) : number("votes"),
-    autoVotes,
+    minVotes: defaultVotes(!!(q || director), sort),
     page: Math.max(1, Math.floor(number("page")) || 1),
   };
 }
