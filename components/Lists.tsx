@@ -1,0 +1,125 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { createList, deleteList, filmsWithStatus, toggleInList, useLibrary } from "@/lib/library";
+import { displayTitle, FEAR } from "@/lib/labels";
+import type { Film } from "@/lib/types";
+import { FilmCard } from "./FilmCard";
+import { usePost } from "./usePost";
+
+const SORTS: Record<string, [label: string, compare: ((a: Film, b: Film) => number) | null]> = {
+  added: ["Нещодавно додані", null],
+  rating: ["Рейтинг IMDb", (a, b) => b.rating - a.rating],
+  year: ["Рік", (a, b) => b.year - a.year],
+  title: ["Назва", (a, b) => displayTitle(a).localeCompare(displayTitle(b), "uk")],
+};
+
+export function Lists() {
+  const library = useLibrary();
+  const [selected, setSelected] = useState("seen");
+  const [sort, setSort] = useState("added");
+  const [name, setName] = useState("");
+
+  const lists = library
+    ? [
+        { id: "seen", name: "Переглянуто", films: filmsWithStatus(library, "seen"), custom: false },
+        { id: "want", name: "Хочу подивитися", films: filmsWithStatus(library, "want"), custom: false },
+        ...library.lists.map((list) => ({ ...list, custom: true })),
+      ]
+    : [];
+  const list = lists.find((item) => item.id === selected) ?? lists[0];
+  const { data, failed, loading, retry } = usePost<{ films: Film[] }>(
+    "/api/films",
+    list?.films.length ? JSON.stringify({ ids: list.films }) : null,
+  );
+  if (!list) return <p className="status">Відкриваю списки…</p>;
+
+  const films = list.films.length ? (data?.films ?? []).filter((film) => list.films.includes(film.id)) : [];
+  // Щоденник показуємо лише для переглянутих: у бажаному старий запис тільки заважав би.
+  const diary = (id: string) => (library?.marks[id]?.status === "seen" ? library.marks[id] : undefined);
+  const fearOf = (id: string) => diary(id)?.fear ?? 0;
+  const sorts = list.films.some(fearOf)
+    ? { ...SORTS, fear: ["Найстрашніші", (a, b) => fearOf(b.id) - fearOf(a.id)] satisfies (typeof SORTS)[string] }
+    : SORTS;
+  const order = sort in sorts ? sort : "added";
+  const compare = sorts[order][1];
+  if (compare) films.sort(compare);
+
+  return (
+    <>
+      <div className="tabs" role="group" aria-label="Списки">
+        {lists.map((item) => (
+          <button key={item.id} type="button" aria-pressed={item.id === list.id} onClick={() => setSelected(item.id)}>
+            {item.name} <span>{item.films.length}</span>
+          </button>
+        ))}
+      </div>
+      <div className="toolbar">
+        {list.films.length > 1 && (
+          <label className="field">
+            <span>Сортування</span>
+            <select value={order} onChange={(e) => setSort(e.target.value)}>
+              {Object.entries(sorts).map(([key, [label]]) => <option key={key} value={key}>{label}</option>)}
+            </select>
+          </label>
+        )}
+        <form className="inline-form" onSubmit={(e) => {
+          e.preventDefault();
+          if (!name.trim()) return;
+          setSelected(createList(name.trim()));
+          setName("");
+        }}>
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60}
+            placeholder="Назва нового списку" aria-label="Назва нового списку" />
+          <button type="submit" className="button">Створити список</button>
+        </form>
+        {list.custom && (
+          <button type="button" className="button danger" onClick={() => {
+            if (confirm(`Видалити список «${list.name}»? Повернути його не можна.`)) deleteList(list.id);
+          }}>Видалити список</button>
+        )}
+      </div>
+
+      {!list.films.length ? (
+        <div className="empty">
+          <p>Тут поки порожньо. {list.custom
+            ? "Відкрий сторінку фільму й обери «Додати до власного списку»."
+            : "Познач фільми в архіві кнопками на обкладинках."}</p>
+          <Link href="/" className="button primary">До архіву</Link>
+        </div>
+      ) : failed ? (
+        <div className="empty"><p>Не вдалося завантажити фільми.</p><button type="button" className="button" onClick={retry}>Спробувати ще раз</button></div>
+      ) : loading && !films.length ? (
+        <p className="status">Збираю фільми…</p>
+      ) : (
+        <ul className="grid">
+          {films.map((film) => (
+            <FilmCardInList key={film.id} film={film} note={diaryNote(diary(film.id))} onRemove={list.custom ? () => toggleInList(list.id, film.id) : undefined} />
+          ))}
+        </ul>
+      )}
+      <p className="hint">Списки й щоденник зберігаються лише в цьому браузері. Якщо очистити його дані, вони зникнуть.</p>
+    </>
+  );
+}
+
+/** Запис зі щоденника на етикетці під коробкою. Повний текст нотатки лишається на сторінці фільму. */
+function diaryNote(mark?: { fear?: number; note?: string }) {
+  if (!mark?.fear && !mark?.note) return undefined;
+  return (
+    <>
+      {mark.fear && <span className="card-fear">Страх {mark.fear} з 5: {FEAR[mark.fear - 1].toLowerCase()}</span>}
+      {mark.note && <span className="card-diary">{mark.note}</span>}
+    </>
+  );
+}
+
+function FilmCardInList({ film, note, onRemove }: { film: Film; note: React.ReactNode; onRemove?: () => void }) {
+  if (!onRemove) return <FilmCard film={film} note={note} />;
+  return (
+    <li className="card-slot">
+      <ul><FilmCard film={film} note={note} /></ul>
+      <button type="button" className="button small" onClick={onRemove}>Прибрати зі списку</button>
+    </li>
+  );
+}
