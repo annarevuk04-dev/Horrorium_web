@@ -4,7 +4,8 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { FILM_PARTS, toFilm } from "../lib/tmdb-film.ts";
 
-const RAW = new URL("../data/raw/tmdb.jsonl", import.meta.url);
+// На Vercel між збірками зберігається лише .next/cache, тож без цього щоразу завантажували б усе заново.
+const RAW = new URL(process.env.VERCEL ? "../.next/cache/tmdb.jsonl" : "../data/raw/tmdb.jsonl", import.meta.url);
 const OUT = new URL("../data/catalog.json", import.meta.url);
 const ENV = new URL("../.env.local", import.meta.url);
 const labels = JSON.parse(readFileSync(new URL("../lib/labels.json", import.meta.url), "utf8"));
@@ -16,7 +17,7 @@ const MAX_AGE = 150 * 24 * 3600 * 1000; // умови TMDB дозволяють 
 
 if (existsSync(ENV)) process.loadEnvFile(ENV);
 const TOKEN = process.env.TMDB_TOKEN?.trim();
-if (!TOKEN) throw new Error("Немає ключа TMDB: додай TMDB_TOKEN у файл .env.local, як описано в .env.example.");
+if (!TOKEN) throw new Error("Немає ключа TMDB: додай TMDB_TOKEN у файл .env.local, як описано в .env.example, або в Environment Variables на Vercel.");
 
 const started = Date.now();
 const today = new Date(started).toISOString().slice(0, 10);
@@ -168,7 +169,7 @@ async function readWikidata() {
 const invert = (group) =>
   new Map(Object.entries(group).flatMap(([key, { wd }]) => wd.map((id) => [id, key])));
 
-mkdirSync(new URL(".", RAW), { recursive: true });
+for (const file of [RAW, OUT]) mkdirSync(new URL(".", file), { recursive: true });
 console.time("Готово за");
 const found = new Set();
 const [wiki] = await Promise.all([readWikidata(), discover("1890-01-01", today, found)]);
