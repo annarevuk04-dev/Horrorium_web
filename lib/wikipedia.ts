@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import { cache } from "react";
 import { getFilm } from "./catalog";
+import { toUkrainian } from "./translate";
 
 export type Fact = { text: string; section: string; lang: "uk" | "en" };
 export type WikiArticle = { lang: "uk" | "en"; title: string; url: string };
@@ -38,7 +39,7 @@ const SECTION_NAMES: [RegExp, string][] = [
 ];
 
 /** Назва розділу українською, а для невідомого англійського розділу загальна «Зі створення фільму». */
-export const sectionName = ({ section, lang }: Fact) =>
+const sectionName = ({ section, lang }: Fact) =>
   lang === "uk" ? section : (SECTION_NAMES.find(([pattern]) => pattern.test(section))?.[1] ?? "Зі створення фільму");
 
 async function api<T>(host: string, params: Record<string, string>): Promise<T> {
@@ -167,3 +168,18 @@ export const getWiki = cache(async (id: string): Promise<WikiInfo | null> => {
     return null;
   }
 });
+
+/** Усі факти українською: англійські перекладає. missing: скільки фактів перекласти не вдалося, їх не показуємо. */
+export async function ukrainianFacts({ facts, articles }: WikiInfo) {
+  const english = facts.filter((fact) => fact.lang === "en");
+  const article = articles.find(({ lang }) => lang === "en");
+  const texts = english.length && article ? await toUkrainian(article.title, english.map((fact) => fact.text)) : [];
+  return {
+    facts: facts.flatMap((fact) => {
+      const text = fact.lang === "uk" ? fact.text : texts?.[english.indexOf(fact)];
+      return text ? [{ text, section: sectionName(fact) }] : [];
+    }),
+    translated: !!texts?.length,
+    missing: texts ? 0 : english.length,
+  };
+}

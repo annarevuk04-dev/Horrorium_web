@@ -16,7 +16,7 @@ npm run dev       # http://localhost:3000
 
 ## Публікація
 
-Сайт збирає Vercel після кожного `git push`. У налаштуваннях проєкту на Vercel має бути змінна `TMDB_TOKEN`.
+Сайт збирає Vercel після кожного `git push`. У налаштуваннях проєкту на Vercel мають бути змінні `TMDB_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` і `CLOUDFLARE_AI_TOKEN` (дві останні для перекладу фактів).
 
 ## Де що лежить
 

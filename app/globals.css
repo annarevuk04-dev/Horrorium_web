@@ -45,7 +45,8 @@ button, select, summary { cursor: pointer; }
 .site-header nav a { text-decoration: none; padding-block: .5rem; border-bottom: 3px solid transparent; }
 .site-header nav a[aria-current] { border-color: var(--yellow); }
 .site-footer { padding-block: 1.5rem 2.5rem; color: var(--muted); font-size: .875rem; border-top: 1px solid var(--line); }
-.site-footer p { max-width: 80ch; }
+.site-footer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem clamp(2rem, 5vw, 4.5rem); }
+.site-footer p { max-width: 75ch; }
 .site-footer p + p { margin-top: .5rem; }
 .tmdb-logo { display: inline-block; margin-right: .5rem; }
 .tmdb-logo img { display: block; }
@@ -64,8 +65,11 @@ button, select, summary { cursor: pointer; }
 [data-decade="2020"] { --paper: #ece6d3; }
 
 .home-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.5rem 3rem; margin-bottom: 2.5rem; }
-.home-title { flex: 1 1 32rem; margin: 0; }
-.home-head .search { flex: 1 1 24rem; max-width: 33rem; }
+/* Розмір підібрано так, щоб кожна частина напису вміщалася в один рядок навіть на телефоні */
+.home-title { flex: 1 0 auto; margin: 0; font-size: clamp(1.25rem, 6.4vw, 3.25rem); }
+.home-title span { display: block; }
+.home-title span + span { margin-top: .3em; font-size: .62em; color: var(--yellow); }
+.home-head .search { flex: 1 1 20rem; max-width: 33rem; }
 .shelf { display: flex; align-items: flex-end; gap: 5px; height: 20.5rem; }
 .decade { display: flex; align-items: flex-end; gap: 1px; height: 100%; flex: 1 1 0; min-width: 0; color: var(--ink); text-decoration: none; transition: height .2s, margin .2s, opacity .2s; }
 .decade:hover, .decade[aria-current] { color: var(--ink); height: calc(100% + 12px); margin-top: -12px; }
@@ -289,6 +293,7 @@ input::placeholder { color: #6b5d58; opacity: 1; }
 .facts h3 { color: var(--yellow); }
 .facts p { max-width: 65ch; }
 .sources { margin-top: 1rem; color: var(--muted); font-size: .9375rem; }
+.sources + .sources { margin-top: .25rem; }
 
 .tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; }
 .tabs button { background: var(--raised); border: 0; border-radius: 3px; padding: .625rem 1rem; font-weight: 600; }
@@ -302,6 +307,7 @@ input::placeholder { color: #6b5d58; opacity: 1; }
 @media (max-width: 78rem) { .tape { font-size: 0; flex-basis: 10px; } .fields { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 64rem) { .film-head { grid-template-columns: 18rem minmax(0, 1fr); } .film-box { --spine: 2.75rem; } .film-spine { font-size: 1.375rem; } }
 @media (max-width: 48rem) {
+  .site-footer { grid-template-columns: minmax(0, 1fr); }
   .shelf { height: 9.5rem; gap: 3px; }
   .spine { flex-basis: 1.25rem; padding-block: .5rem; }
   .spine-year { font-size: 1.375rem; }

@@ -25,20 +25,34 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Suspense><Nav /></Suspense>
         </header>
         <main>{children}</main>
-        <footer className="site-footer">
-          <p>
-            <a href="https://www.themoviedb.org" className="tmdb-logo">
-              {/* eslint-disable-next-line @next/next/no-img-element -- векторний логотип, оптимізувати нічого */}
-              <img src="/tmdb.svg" alt="TMDB" height="12" />
-            </a>
-            Фільми, рейтинги, описи, зображення й трейлери: <a href="https://www.themoviedb.org">TMDB</a>.
-            This product uses the TMDB API but is not endorsed or certified by TMDB.
-          </p>
-          <p>
-            Факти: <a href="https://uk.wikipedia.org">Вікіпедія</a>, ліцензія{" "}
-            <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.uk">CC BY-SA 4.0</a>.
-            Піджанри: <a href="https://www.wikidata.org">Вікідані</a>.
-          </p>
+        {/* Джерела й застереження навмисно англійською: це юридичний текст для правовласників */}
+        <footer className="site-footer" lang="en">
+          <div>
+            <p>
+              <a href="https://www.themoviedb.org" className="tmdb-logo">
+                {/* eslint-disable-next-line @next/next/no-img-element -- векторний логотип, оптимізувати нічого */}
+                <img src="/tmdb.svg" alt="TMDB" height="12" />
+              </a>
+              Films, ratings, descriptions, images and trailers: <a href="https://www.themoviedb.org">TMDB</a>.
+              This product uses the TMDB API but is not endorsed or certified by TMDB.
+            </p>
+            <p>
+              Facts: <a href="https://www.wikipedia.org">Wikipedia</a>, licensed under{" "}
+              <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.en">CC BY-SA 4.0</a>.
+              Subgenres: <a href="https://www.wikidata.org">Wikidata</a>.
+            </p>
+          </div>
+          <div>
+            <p>
+              Horrorium is a personal, non-commercial project. Access is free of charge: the site carries no
+              advertising, sells nothing, accepts no payments or donations and generates no revenue.
+            </p>
+            <p>
+              Horrorium does not host or stream films. Film titles, posters, stills, trailers and trademarks are the
+              property of their respective owners and appear for informational purposes only; no ownership,
+              affiliation or endorsement is claimed. Content is provided “as is”, without warranties of any kind.
+            </p>
+          </div>
         </footer>
       </body>
     </html>

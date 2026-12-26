@@ -14,7 +14,12 @@ const OPTIONS = { sorts: Object.entries(SORTS), tags: byName(TAGS), genres: byNa
 
 export default function HomePage({ searchParams }: PageProps<"/">) {
   const total = catalog().films.length;
-  const title = <h1 className="home-title">{formatNumber(total)} {plural(total, FILM_FORMS)} жахів. Знайди свій наступний</h1>;
+  const title = (
+    <h1 className="home-title">
+      <span>{formatNumber(total)} {plural(total, FILM_FORMS)} жахів</span>{" "}
+      <span>Знайди свій наступний</span>
+    </h1>
+  );
   return (
     <Suspense fallback={<>{title}<p className="status">Відкриваю архів…</p></>}>
       <Archive searchParams={searchParams} title={title} />

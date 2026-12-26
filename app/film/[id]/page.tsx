@@ -12,7 +12,7 @@ import { COUNTRIES, GENRES, TAGS, altTitle, displayTitle, formatNumber, formatRa
 import { recommend } from "@/lib/recommend";
 import { getDetails } from "@/lib/tmdb";
 import type { Film } from "@/lib/types";
-import { getWiki, sectionName, type Fact } from "@/lib/wikipedia";
+import { getWiki, ukrainianFacts } from "@/lib/wikipedia";
 
 type Props = PageProps<"/film/[id]">;
 
@@ -86,7 +86,7 @@ async function FilmView({ params }: Pick<Props, "params">) {
 
       <section className="film-facts">
         <h2>Цікаві факти</h2>
-        <Suspense fallback={<p className="status">Гортаю Вікіпедію…</p>}><Facts film={film} /></Suspense>
+        <Suspense fallback={<p className="status">Збираю факти українською…</p>}><Facts film={film} /></Suspense>
       </section>
 
       <Suspense><Similar film={film} /></Suspense>
@@ -183,36 +183,38 @@ function WhereToWatch({ watch }: { watch: Watch }) {
 async function Facts({ film }: { film: Film }) {
   const wiki = await getWiki(film.id);
   if (!wiki) return <p>Вікіпедія зараз не відповідає. Онови сторінку за хвилину.</p>;
+  const { facts, translated, missing } = await ukrainianFacts(wiki);
   const sources = wiki.articles.map(({ lang, title, url }) => (
     <a key={lang} href={url} target="_blank" rel="noreferrer">{title} ({lang === "uk" ? "українською" : "англійською"})</a>
   ));
   return (
     <>
-      {wiki.facts.length > 0 ? (
+      {facts.length > 0 && (
         <>
-          <FactList facts={wiki.facts.slice(0, 4)} />
-          {wiki.facts.length > 4 && (
+          <FactList facts={facts.slice(0, 4)} />
+          {facts.length > 4 && (
             <details className="more-facts">
-              <summary className="button">Показати ще {wiki.facts.length - 4}</summary>
-              <FactList facts={wiki.facts.slice(4)} />
+              <summary className="button">Показати ще {facts.length - 4}</summary>
+              <FactList facts={facts.slice(4)} />
             </details>
           )}
         </>
-      ) : (
-        <p>У Вікіпедії поки немає фактів про створення цього фільму.</p>
       )}
+      {missing > 0 && <p>{facts.length > 0 ? "Решту фактів" : "Факти"} зараз не вдалося перекласти. Вони є в англійській статті.</p>}
+      {!wiki.facts.length && <p>У Вікіпедії поки немає фактів про створення цього фільму.</p>}
+      {translated && <p className="sources">Факти з англійської статті перекладено автоматично, можливі неточності.</p>}
       {sources.length > 0 && <p className="sources">Джерело: {sources.flatMap((s, i) => (i ? [", ", s] : [s]))}</p>}
     </>
   );
 }
 
-function FactList({ facts }: { facts: Fact[] }) {
+function FactList({ facts }: { facts: { text: string; section: string }[] }) {
   return (
     <ul className="facts">
       {facts.map((fact, i) => (
         <li key={fact.text}>
-          {(i === 0 || sectionName(fact) !== sectionName(facts[i - 1])) && <h3>{sectionName(fact)}</h3>}
-          <p lang={fact.lang}>{fact.text}</p>
+          {(i === 0 || fact.section !== facts[i - 1].section) && <h3>{fact.section}</h3>}
+          <p>{fact.text}</p>
         </li>
       ))}
     </ul>
