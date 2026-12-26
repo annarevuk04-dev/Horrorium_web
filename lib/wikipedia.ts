@@ -64,12 +64,12 @@ const toArticles = (titles: { uk?: string; en?: string }): WikiArticle[] =>
     return title ? [{ lang, title, url: `https://${lang}.wikipedia.org/wiki/${slug}` }] : [];
   });
 
-/** Для фільмів, статей яких немає в каталозі: шукає їх у Вікіданих за IMDb id. */
-async function findArticles(imdbId: string): Promise<WikiArticle[]> {
+/** Для фільмів, статей яких немає в каталозі: шукає їх у Вікіданих за id з IMDb або номером TMDB. */
+async function findArticles(id: string): Promise<WikiArticle[]> {
   const found = await api<{ query: { search: { title: string }[] } }>("www.wikidata.org", {
     action: "query",
     list: "search",
-    srsearch: `haswbstatement:P345=${imdbId}`,
+    srsearch: `haswbstatement:${id.startsWith("tmdb-") ? `P4947=${id.slice(5)}` : `P345=${id}`}`,
     srlimit: "3",
   });
   const entity = found.query.search[0]?.title;
@@ -139,11 +139,11 @@ function extractFacts(text: string, lang: "uk" | "en"): Fact[] {
     .map(({ text, section, lang }) => ({ text, section, lang }));
 }
 
-async function loadWiki(imdbId: string): Promise<WikiInfo> {
+async function loadWiki(id: string): Promise<WikiInfo> {
   "use cache";
   cacheLife("days");
-  const known = getFilm(imdbId)?.wiki;
-  const articles = known ? toArticles(known) : await findArticles(imdbId);
+  const known = getFilm(id)?.wiki;
+  const articles = known ? toArticles(known) : await findArticles(id);
   const pages = [];
   let facts: Fact[] = [];
   // Українська стаття перша. Англійську читаємо, лише якщо фактів замало: так удвічі менше запитів.
@@ -159,9 +159,9 @@ async function loadWiki(imdbId: string): Promise<WikiInfo> {
 
 /** cache() обʼєднує однакові виклики в межах однієї сторінки: опис і факти беруться за один раз.
  * null означає, що Вікіпедія не відповіла; порожні facts, що фактів там немає. */
-export const getWiki = cache(async (imdbId: string): Promise<WikiInfo | null> => {
+export const getWiki = cache(async (id: string): Promise<WikiInfo | null> => {
   try {
-    return await loadWiki(imdbId);
+    return await loadWiki(id);
   } catch (error) {
     console.warn("Вікіпедія недоступна:", error instanceof Error ? error.message : error);
     return null;

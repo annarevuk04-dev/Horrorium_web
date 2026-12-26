@@ -1,5 +1,6 @@
 import "server-only";
-import { catalog, decadeOf, normalize } from "./catalog";
+import { catalog, decadeOf, getFilm } from "./catalog";
+import { findFilms } from "./films";
 import { COUNTRIES, GENRES, TAGS, displayTitle } from "./labels";
 import { getTmdbRecommendations } from "./tmdb";
 import type { Film, Recommendation, Seed } from "./types";
@@ -20,25 +21,17 @@ function features(film: Film): [key: string, weight: number][] {
   ];
 }
 
-/** Середньозважений рейтинг, як у IMDb Top 250: 9,7 від тисячі глядачів важить менше, ніж 8,4 від мільйона. */
-const trustedRating = ({ rating, votes }: Film) => (rating * votes + 5.8 * 5000) / (votes + 5000);
-
-const titleKey = (title: string, year: number) => `${normalize(title)}|${year}`;
+/** Середньозважений рейтинг: 9,7 від сотні глядачів важить менше, ніж 8,2 від десяти тисяч. */
+const trustedRating = ({ rating, votes }: Film) => (rating * votes + 6 * 200) / (votes + 200);
 
 function buildIndex() {
   // Фільми з надто малою кількістю голосів або слабким рейтингом не радимо.
-  const pool = catalog().films.filter((film) => film.votes >= 300 && film.rating >= 5.3);
+  const pool = catalog().films.filter((film) => film.votes >= 20 && film.rating >= 5.5);
   const frequency = new Map<string, number>();
   for (const film of pool) for (const [key] of features(film)) frequency.set(key, (frequency.get(key) ?? 0) + 1);
-  const byTitle = new Map<string, string>();
-  for (const film of pool) {
-    for (const title of [film.title, film.original]) {
-      if (title && !byTitle.has(titleKey(title, film.year))) byTitle.set(titleKey(title, film.year), film.id);
-    }
-  }
   // Рідкісна ознака («джало») каже про смак більше, ніж поширена («трилер»).
   const rarity = (key: string) => Math.log(pool.length / (frequency.get(key) ?? 1)) / Math.log(pool.length);
-  return { pool, byTitle, rarity };
+  return { pool, rarity };
 }
 let cache: ReturnType<typeof buildIndex> | undefined;
 
@@ -57,12 +50,14 @@ export async function recommend(
   seeds: Seed[],
   { exclude = [], limit = 24, hidden = false }: { exclude?: string[]; limit?: number; hidden?: boolean } = {},
 ): Promise<Recommendation[]> {
-  const { byId } = catalog();
-  const { pool, byTitle, rarity } = (cache ??= buildIndex());
-  const known = seeds.flatMap((seed) => {
-    const film = byId.get(seed.id);
-    return film ? [{ film, weight: seedWeight(seed), keys: new Set(features(film).map(([key]) => key)) }] : [];
-  });
+  const { byTmdb } = catalog();
+  const { pool, rarity } = (cache ??= buildIndex());
+  const votes = new Map(seeds.map((seed) => [seed.id, seed]));
+  const known = (await findFilms(seeds.map((seed) => seed.id))).map((film) => ({
+    film,
+    weight: seedWeight(votes.get(film.id)!),
+    keys: new Set(features(film).map(([key]) => key)),
+  }));
   if (!known.some((k) => k.weight > 0)) return [];
 
   const profile = new Map<string, number>();
@@ -75,17 +70,18 @@ export async function recommend(
   // Якщо є ключ TMDB, додаємо поради «ті, хто дивився це, дивилися й…» для найулюбленіших фільмів.
   const neighbours = new Map<string, Film>();
   const favourites = known.filter((k) => k.weight > 0).sort((a, b) => b.weight - a.weight).slice(0, 10);
-  const lists = await Promise.all(favourites.map(({ film }) => getTmdbRecommendations(film.id)));
+  const lists = await Promise.all(favourites.map(({ film }) => getTmdbRecommendations(film.tmdb)));
   lists.forEach((list, i) => {
-    for (const { title, year } of list ?? []) {
-      const id = [year, year - 1, year + 1].map((y) => byTitle.get(titleKey(title, y))).find(Boolean);
+    for (const tmdbId of list ?? []) {
+      const id = byTmdb.get(tmdbId)?.id;
       if (id && !neighbours.has(id)) neighbours.set(id, favourites[i].film);
     }
   });
 
-  const skip = new Set([...seeds.map((s) => s.id), ...exclude]);
+  // Порівнюємо за номером TMDB: той самий фільм міг потрапити у списки з іншим id.
+  const skip = new Set([...known.map((k) => k.film.tmdb), ...exclude.map((id) => getFilm(id)?.tmdb)]);
   const scored = pool
-    .filter((film) => !skip.has(film.id) && (!hidden || film.votes < 15_000))
+    .filter((film) => !skip.has(film.tmdb) && (!hidden || film.votes < 500))
     .map((film) => {
       const own = features(film);
       const taste = own.reduce((sum, [key]) => sum + (profile.get(key) ?? 0), 0) / Math.sqrt(own.length);

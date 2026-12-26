@@ -22,17 +22,24 @@ function load() {
   const file = path.join(process.cwd(), "data", "catalog.json");
   const films = JSON.parse(readFileSync(file, "utf8")) as Film[];
   const entries: Entry[] = films.map((film) => {
-    const names = [film.title, film.original, film.uk].filter((n): n is string => !!n).map(normalize);
+    const names = [film.title, film.original, film.uk, ...(film.aka ?? [])].filter((n): n is string => !!n).map(normalize);
     return { film, names, haystack: [...names, ...film.directors.map(normalize)].join(" | ") };
   });
-  return { films, entries, byId: new Map(films.map((film) => [film.id, film])) };
+  return {
+    films,
+    entries,
+    byId: new Map(films.map((film) => [film.id, film])),
+    byTmdb: new Map(films.map((film) => [film.tmdb, film])),
+  };
 }
 
 // Каталог читається з диска один раз і далі живе в памʼяті сервера.
 let cache: ReturnType<typeof load> | undefined;
 export const catalog = () => (cache ??= load());
 
-export const getFilm = (id: string) => catalog().byId.get(id);
+/** Фільм міг потрапити у списки ще до того, як TMDB дізналася його id з IMDb, тож номер TMDB теж приймаємо. */
+export const getFilm = (id: string) =>
+  id.startsWith("tmdb-") ? catalog().byTmdb.get(Number(id.slice(5))) : catalog().byId.get(id);
 
 export const decadeOf = (year: number) => Math.max(FIRST_DECADE, Math.floor(year / 10) * 10);
 
@@ -54,7 +61,7 @@ export function decades(famous = 3) {
 
 export const SORTS = {
   popular: "Найвідоміші",
-  rating: "Рейтинг IMDb",
+  rating: "Рейтинг TMDB",
   newest: "Спочатку нові",
   oldest: "Спочатку старі",
   obscure: "Найменш відомі",
@@ -78,7 +85,7 @@ export type Query = {
  * Без порога нагорі рейтингу опиняються фільми з десятком захоплених голосів.
  * Коли людина шукає конкретну назву, поріг не потрібен.
  */
-const defaultVotes = (q: string, sort: Sort) => (q ? 0 : sort === "rating" ? 10_000 : sort === "obscure" ? 100 : 1000);
+const defaultVotes = (q: string, sort: Sort) => (q ? 0 : sort === "rating" ? 300 : sort === "obscure" ? 10 : 30);
 
 type RawParams = Record<string, string | string[] | undefined>;
 
@@ -159,11 +166,9 @@ export function searchCatalog(query: Query) {
 const PICK_RATING = 6;
 
 /** Випадковий фільм на вечір. drawn: уже витягнуті касети, останню витягнуто щойно. */
-export function pickFilm(query: Query, { only, seen, drawn }: { only?: string[]; seen: string[]; drawn: string[] }) {
+export function pickFilm(query: Query, { only, seen, drawn }: { only?: Film[]; seen: string[]; drawn: string[] }) {
   const skip = new Set(seen);
-  let pool = only
-    ? only.flatMap((id) => getFilm(id) ?? [])
-    : matching(query).map(({ film }) => film).filter((film) => !skip.has(film.id));
+  let pool = only ?? matching(query).map(({ film }) => film).filter((film) => !skip.has(film.id));
   if (!only && !query.minRating) {
     const good = pool.filter((film) => film.rating >= PICK_RATING);
     if (good.length) pool = good;

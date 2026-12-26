@@ -16,10 +16,12 @@ export function FilmCard({ film, note, hideable = false }: { film: Film; note?: 
       <Link href={`/film/${film.id}`} className="card-link">
         <span className="card-box">
           <Cover film={film} />
-          <span className="sticker" title="Рейтинг IMDb">
-            <span className="sr-only">Рейтинг IMDb </span>
-            {formatRating(film.rating)}
-          </span>
+          {film.rating > 0 && (
+            <span className="sticker" title="Рейтинг TMDB">
+              <span className="sr-only">Рейтинг TMDB </span>
+              {formatRating(film.rating)}
+            </span>
+          )}
         </span>
         <span className="card-rail">
           <span className="card-label">

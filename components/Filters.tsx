@@ -54,8 +54,8 @@ export function Filters({ values, options, active, autoVotes, title, shelf }: Pr
         {select("tag", "Піджанр", [["", "Усі"], ...options.tags])}
         {select("genre", "Поєднання з", [["", "Будь-яке"], ...options.genres])}
         {select("country", "Країна", [["", "Усі"], ...options.countries])}
-        {select("rating", "Рейтинг IMDb", [["", "Будь-який"], ["5", "від 5"], ["6", "від 6"], ["7", "від 7"], ["8", "від 8"]])}
-        {select("votes", "Голосів на IMDb", [["", autoVotes], ["1", "Усі фільми"], ["100", "від 100"], ["1000", "від 1 000"], ["10000", "від 10 000"], ["100000", "від 100 000"]])}
+        {select("rating", "Рейтинг TMDB", [["", "Будь-який"], ["5", "від 5"], ["6", "від 6"], ["7", "від 7"], ["8", "від 8"]])}
+        {select("votes", "Голосів на TMDB", [["", autoVotes], ["1", "Усі фільми"], ["10", "від 10"], ["100", "від 100"], ["1000", "від 1 000"], ["10000", "від 10 000"]])}
       </div>
       {active && <Link href="/" scroll={false} className="reset">Скинути все й показати весь архів</Link>}
     </form>

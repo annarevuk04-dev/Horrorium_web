@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "catalog": "node scripts/build-catalog.mjs",
+    "catalog": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-catalog.mjs",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {

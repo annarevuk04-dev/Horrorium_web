@@ -1,10 +1,9 @@
-import { getFilm } from "@/lib/catalog";
-import { getPosterPath } from "@/lib/tmdb";
+import { findFilm } from "@/lib/films";
 
 /** Перенаправляє на постер TMDB. Якщо постера немає, на сторінці лишається намальована обкладинка. */
 export async function GET(_request: Request, { params }: RouteContext<"/api/poster/[id]">) {
   const { id } = await params;
-  const poster = getFilm(id) && (await getPosterPath(id));
+  const poster = (await findFilm(id))?.poster;
   if (!poster) return new Response(null, { status: 404 });
   return new Response(null, {
     status: 302,

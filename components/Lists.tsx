@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { createList, deleteList, filmsWithStatus, toggleInList, useLibrary } from "@/lib/library";
+import { createList, deleteList, filmsWithStatus, toggleInList, toggleStatus, useLibrary, type Status } from "@/lib/library";
 import { displayTitle, FEAR } from "@/lib/labels";
 import type { Film } from "@/lib/types";
 import { FilmCard } from "./FilmCard";
@@ -9,7 +9,7 @@ import { usePost } from "./usePost";
 
 const SORTS: Record<string, [label: string, compare: ((a: Film, b: Film) => number) | null]> = {
   added: ["Нещодавно додані", null],
-  rating: ["Рейтинг IMDb", (a, b) => b.rating - a.rating],
+  rating: ["Рейтинг TMDB", (a, b) => b.rating - a.rating],
   year: ["Рік", (a, b) => b.year - a.year],
   title: ["Назва", (a, b) => displayTitle(a).localeCompare(displayTitle(b), "uk")],
 };
@@ -35,6 +35,8 @@ export function Lists() {
   if (!list) return <p className="status">Відкриваю списки…</p>;
 
   const films = list.films.length ? (data?.films ?? []).filter((film) => list.films.includes(film.id)) : [];
+  // Чого не знає TMDB, того не показати карткою, але запис людини має лишатися видимим.
+  const lost = loading || failed || !data ? [] : list.films.filter((id) => !data.films.some((film) => film.id === id));
   // Щоденник показуємо лише для переглянутих: у бажаному старий запис тільки заважав би.
   const diary = (id: string) => (library?.marks[id]?.status === "seen" ? library.marks[id] : undefined);
   const fearOf = (id: string) => diary(id)?.fear ?? 0;
@@ -97,6 +99,26 @@ export function Lists() {
             <FilmCardInList key={film.id} film={film} note={diaryNote(diary(film.id))} onRemove={list.custom ? () => toggleInList(list.id, film.id) : undefined} />
           ))}
         </ul>
+      )}
+      {lost.length > 0 && (
+        <section className="lost">
+          <h2>Без картки</h2>
+          <p>TMDB зараз нічого не показує про ці фільми. Твої позначки й нотатки на місці.</p>
+          <ul>
+            {lost.map((id) => (
+              <li key={id}>
+                {id.startsWith("tt")
+                  ? <a href={`https://www.imdb.com/title/${id}/`} target="_blank" rel="noreferrer">Фільм {id} на IMDb</a>
+                  : <span>Фільм {id}</span>}
+                {diaryNote(diary(id))}
+                <button type="button" className="button small" onClick={() => {
+                  if (list.custom) toggleInList(list.id, id);
+                  else toggleStatus(id, list.id as Status);
+                }}>Прибрати зі списку</button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       <p className="hint">Списки й щоденник зберігаються лише в цьому браузері. Якщо очистити його дані, вони зникнуть.</p>
     </>

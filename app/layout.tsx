@@ -13,7 +13,7 @@ const hand = Caveat({ variable: "--font-hand", subsets: ["latin", "cyrillic"], w
 
 export const metadata: Metadata = {
   title: { default: "Horrorium: архів фільмів жахів", template: "%s · Horrorium" },
-  description: "Архів фільмів жахів із рейтингами IMDb, фактами, власними списками та персональними порадами.",
+  description: "Архів фільмів жахів із рейтингами TMDB, фактами, власними списками та персональними порадами.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -27,15 +27,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main>{children}</main>
         <footer className="site-footer">
           <p>
-            Рейтинги: Information courtesy of <a href="https://www.imdb.com">IMDb</a>. Used with permission.
+            <a href="https://www.themoviedb.org" className="tmdb-logo">
+              {/* eslint-disable-next-line @next/next/no-img-element -- векторний логотип, оптимізувати нічого */}
+              <img src="/tmdb.svg" alt="TMDB" height="12" />
+            </a>
+            Фільми, рейтинги, описи, зображення й трейлери: <a href="https://www.themoviedb.org">TMDB</a>.
+            This product uses the TMDB API but is not endorsed or certified by TMDB.
+          </p>
+          <p>
             Факти: <a href="https://uk.wikipedia.org">Вікіпедія</a>, ліцензія{" "}
             <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.uk">CC BY-SA 4.0</a>.
             Піджанри: <a href="https://www.wikidata.org">Вікідані</a>.
           </p>
-          {process.env.NEXT_PUBLIC_POSTERS && <p>
-            Постери, описи й трейлери: <a href="https://www.themoviedb.org">TMDB</a>.
-            This product uses the TMDB API but is not endorsed or certified by TMDB.
-          </p>}
         </footer>
       </body>
     </html>

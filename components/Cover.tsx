@@ -61,7 +61,7 @@ export function Cover({ film, large = false }: { film: Film; large?: boolean }) 
   const title = displayTitle(film);
   const fitting = [...new Set(film.tags.flatMap((tag) => BY_TAG[tag] ?? []))];
   const choices = fitting.length ? fitting : FALLBACK;
-  const number = Number(film.id.slice(2));
+  const number = Number(film.id.replace(/\D/g, ""));
   const motif = choices[number % choices.length];
   // На сторінці фільму назва стоїть поруч, тому велика обкладинка показує лише малюнок.
   const layout = large ? "emblem" : LAYOUTS[Math.floor(number / 7) % LAYOUTS.length];

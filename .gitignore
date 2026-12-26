@@ -40,7 +40,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# ліцензія IMDb не дозволяє поширювати ці дані: збери їх командою npm run catalog
+# дані TMDB не можна поширювати й зберігати довше 6 місяців: збери їх командою npm run catalog
 /data/
 
 !.env.example

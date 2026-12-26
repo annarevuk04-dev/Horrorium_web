@@ -63,7 +63,7 @@ export function EveningPick({ search, rated }: { search: string; rated: boolean 
             <span className="pick-info">
               <strong>{displayTitle(film)}</strong>
               <span>{[film.year, film.runtime && formatRuntime(film.runtime)].filter(Boolean).join(", ")}</span>
-              <span>Рейтинг IMDb {formatRating(film.rating)}</span>
+              {film.rating > 0 && <span>Рейтинг TMDB {formatRating(film.rating)}</span>}
               {film.tags.length > 0 && <span>{film.tags.slice(0, 3).map((tag) => TAGS[tag]).join(", ")}</span>}
               <span className="pick-open">Відкрити фільм</span>
             </span>

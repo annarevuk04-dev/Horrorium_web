@@ -47,6 +47,8 @@ button, select, summary { cursor: pointer; }
 .site-footer { padding-block: 1.5rem 2.5rem; color: var(--muted); font-size: .875rem; border-top: 1px solid var(--line); }
 .site-footer p { max-width: 80ch; }
 .site-footer p + p { margin-top: .5rem; }
+.tmdb-logo { display: inline-block; margin-right: .5rem; }
+.tmdb-logo img { display: block; }
 
 /* Кольори десятиліть: спільні для корінців і обкладинок */
 [data-decade="1920"] { --paper: #cfcab8; }
@@ -138,6 +140,10 @@ input::placeholder { color: #6b5d58; opacity: 1; }
 
 .status { color: var(--muted); margin-bottom: 1rem; }
 .lead { max-width: 65ch; text-wrap: pretty; margin-bottom: 1rem; }
+.lost { margin-top: 2.5rem; }
+.lost li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; padding-block: .75rem; border-bottom: 1px solid var(--line); }
+.lost ul { margin-top: .75rem; }
+.lost .card-diary { color: var(--text); }
 .hint { color: var(--muted); font-size: .9375rem; margin-top: 2.5rem; }
 .empty { padding-block: 2rem; display: grid; gap: 1.25rem; justify-items: start; max-width: 55ch; }
 .empty h1 { margin: 0; }

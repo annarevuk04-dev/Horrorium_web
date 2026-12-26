@@ -7,7 +7,7 @@ import { Diary } from "@/components/Diary";
 import { FilmActions } from "@/components/FilmActions";
 import { FilmCard } from "@/components/FilmCard";
 import { Trailer } from "@/components/Trailer";
-import { getFilm } from "@/lib/catalog";
+import { findFilm } from "@/lib/films";
 import { COUNTRIES, GENRES, TAGS, altTitle, displayTitle, formatNumber, formatRating, formatRuntime, plural } from "@/lib/labels";
 import { recommend } from "@/lib/recommend";
 import { getDetails } from "@/lib/tmdb";
@@ -17,7 +17,7 @@ import { getWiki, sectionName, type Fact } from "@/lib/wikipedia";
 type Props = PageProps<"/film/[id]">;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const film = getFilm((await params).id);
+  const film = await findFilm((await params).id);
   return { title: film ? `${displayTitle(film)} (${film.year})` : "Фільм не знайдено" };
 }
 
@@ -30,7 +30,7 @@ export default function FilmPage({ params }: Props) {
 }
 
 async function FilmView({ params }: Pick<Props, "params">) {
-  const film = getFilm((await params).id);
+  const film = await findFilm((await params).id);
   if (!film) notFound();
   const alt = altTitle(film);
   // Шрифт заголовка широкий: найдовше слово має вміститися в рядок, а вся назва приблизно в чотири.
@@ -45,9 +45,11 @@ async function FilmView({ params }: Pick<Props, "params">) {
           <div className="film-box">
             <div className="film-spine" aria-hidden="true"><span>{title}</span><span>{film.year}</span></div>
             <div className="film-cover"><Cover film={film} large /></div>
-            <a className="sticker" href={`https://www.imdb.com/title/${film.id}/`}>
-              <strong>{formatRating(film.rating)}</strong> на IMDb
-            </a>
+            {film.rating > 0 && (
+              <a className="sticker" href={`https://www.themoviedb.org/movie/${film.tmdb}`} target="_blank" rel="noreferrer">
+                <strong>{formatRating(film.rating)}</strong> на TMDB
+              </a>
+            )}
           </div>
           <div className="film-info">
             <h1 style={{ "--longest": longest } as React.CSSProperties}>{title}</h1>
@@ -61,7 +63,12 @@ async function FilmView({ params }: Pick<Props, "params">) {
                 ))}
               </p>
             )}
-            <p>{formatNumber(film.votes)} {plural(film.votes, ["голос", "голоси", "голосів"])} на IMDb</p>
+            <p>
+              {formatNumber(film.votes)} {plural(film.votes, ["голос", "голоси", "голосів"])} на TMDB{film.rating === 0 && ", для рейтингу замало"}
+              {film.id.startsWith("tt") && (
+                <>. <a href={`https://www.imdb.com/title/${film.id}/`} target="_blank" rel="noreferrer">Рейтинг на IMDb</a></>
+              )}
+            </p>
             <p className="chips">
               {film.tags.map((tag) => <Link key={tag} href={`/?tag=${tag}`}>{TAGS[tag]}</Link>)}
               {film.genres.map((genre) => <Link key={genre} href={`/?genre=${genre}`}>{GENRES[genre] ?? genre}</Link>)}
@@ -88,7 +95,7 @@ async function FilmView({ params }: Pick<Props, "params">) {
 }
 
 async function About({ film }: { film: Film }) {
-  const [details, wiki] = await Promise.all([getDetails(film.id), getWiki(film.id)]);
+  const [details, wiki] = await Promise.all([getDetails(film.tmdb), getWiki(film.id)]);
   const about = details?.overview ? { text: details.overview, lang: details.overviewLang } : wiki?.intro;
   const search = `${film.title} ${film.year} trailer`;
   return (

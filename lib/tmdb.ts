@@ -1,5 +1,7 @@
 import "server-only";
 import { cacheLife } from "next/cache";
+import { COUNTRIES } from "./labels";
+import { FILM_PARTS, toFilm, type TmdbMovie } from "./tmdb-film";
 
 // Ключ читається лише на сервері й ніколи не потрапляє в браузер.
 const TOKEN = process.env.TMDB_TOKEN?.trim();
@@ -10,7 +12,7 @@ const COUNTRY = "UA";
 const OFFERS = { flatrate: "за підпискою", free: "безкоштовно", ads: "безкоштовно з рекламою", rent: "оренда", buy: "купівля" };
 const MAX_STILLS = 6;
 
-type Find = { movie_results: { id: number; poster_path: string | null }[] };
+type Find = { movie_results: { id: number }[] };
 type Video = { key: string; site: string; type: string; official: boolean; iso_639_1: string };
 type Provider = { provider_id: number; provider_name: string; logo_path: string | null };
 type Offers = { link: string } & Partial<Record<keyof typeof OFFERS, Provider[]>>;
@@ -26,7 +28,7 @@ type Details = {
   "watch/providers": { results: Record<string, Offers | undefined> };
   translations: { translations: { iso_639_1: string; data: { overview: string } }[] };
 };
-type Recommended = { results: { title: string; release_date?: string }[] };
+type Recommended = { results: { id: number }[] };
 
 async function tmdb<T>(path: string, params: Record<string, string> = {}): Promise<T> {
   const url = new URL(`https://api.themoviedb.org/3${path}`);
@@ -41,12 +43,16 @@ async function tmdb<T>(path: string, params: Record<string, string> = {}): Promi
 }
 
 // Помилки не ловимо всередині "use cache", інакше збій закешувався б на дні.
-async function find(imdbId: string) {
+/** Фільм, якого немає в каталозі. id: з IMDb (tt0081505) або наш власний (tmdb-694). */
+async function lookUp(id: string) {
   "use cache";
   cacheLife("days");
-  const { movie_results } = await tmdb<Find>(`/find/${imdbId}`, { external_source: "imdb_id" });
-  const movie = movie_results[0];
-  return movie ? { id: movie.id, poster: movie.poster_path } : null;
+  const tmdbId = id.startsWith("tmdb-")
+    ? Number(id.slice(5))
+    : (await tmdb<Find>(`/find/${id}`, { external_source: "imdb_id" })).movie_results[0]?.id;
+  if (!tmdbId) return null;
+  const movie = await tmdb<TmdbMovie & { adult: boolean }>(`/movie/${tmdbId}`, { language: "en-US", append_to_response: FILM_PARTS });
+  return movie.adult || !movie.release_date ? null : toFilm(movie, COUNTRIES);
 }
 
 async function details(tmdbId: number) {
@@ -92,8 +98,8 @@ function whereToWatch(offers: Offers | undefined) {
 async function recommended(tmdbId: number) {
   "use cache";
   cacheLife("days");
-  const { results } = await tmdb<Recommended>(`/movie/${tmdbId}/recommendations`, { language: "en-US" });
-  return results.map((r) => ({ title: r.title, year: Number(r.release_date?.slice(0, 4)) || 0 }));
+  const { results } = await tmdb<Recommended>(`/movie/${tmdbId}/recommendations`);
+  return results.map((movie) => movie.id);
 }
 
 async function safely<T>(work: () => Promise<T | null>): Promise<T | null> {
@@ -106,16 +112,8 @@ async function safely<T>(work: () => Promise<T | null>): Promise<T | null> {
   }
 }
 
-export const getPosterPath = (imdbId: string) => safely(async () => (await find(imdbId))?.poster ?? null);
+export const getTmdbFilm = (id: string) => safely(() => lookUp(id));
 
-export const getDetails = (imdbId: string) =>
-  safely(async () => {
-    const movie = await find(imdbId);
-    return movie && details(movie.id);
-  });
+export const getDetails = (tmdbId: number) => safely(() => details(tmdbId));
 
-export const getTmdbRecommendations = (imdbId: string) =>
-  safely(async () => {
-    const movie = await find(imdbId);
-    return movie && recommended(movie.id);
-  });
+export const getTmdbRecommendations = (tmdbId: number) => safely(() => recommended(tmdbId));
