@@ -347,6 +347,39 @@ html:has(.viewer[open]) { overflow: hidden; }
 .toolbar .field { min-width: 14rem; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; margin-bottom: 2rem; }
 
+/* Підсумок: переглянуті фільми касетами. Дошки намальовано тлом, тому вони тягнуться на всю ширину в кожному ряді. */
+.my-shelf {
+  --tapes: 21rem; --rail: 2.75rem; --gap: 2rem;
+  display: flex; flex-wrap: wrap; gap: var(--gap) .5rem; margin: 2rem calc(50% - 50vw) 0; padding-inline: calc(50vw - 50%);
+  background: linear-gradient(transparent var(--tapes), var(--wood) 0 calc(var(--tapes) + 16px), var(--wood-edge) 0 calc(var(--tapes) + 16px + var(--rail)), transparent 0) 0 0 / 100% calc(var(--tapes) + 16px + var(--rail) + var(--gap));
+}
+.my-group { min-width: 3.5rem; height: calc(var(--tapes) + 16px + var(--rail)); display: flex; flex-direction: column-reverse; }
+.my-decade { flex: none; height: 1.75rem; margin-block: calc(16px + .5rem) .5rem; display: grid; place-items: center; background: var(--label); color: var(--ink); border-radius: 2px; font: 800 1.125rem/1 var(--font-display), sans-serif; white-space: nowrap; }
+.my-tapes { flex: 1; min-height: 0; display: flex; align-items: flex-end; gap: 2px; }
+.my-tape { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: .5rem; padding: .75rem 0 .5rem; overflow: hidden; background: color-mix(in oklab, var(--paper), var(--ink) var(--tint)); color: var(--ink); border-radius: 2px 2px 0 0; text-decoration: none; }
+.my-tape:hover { color: var(--ink); background: var(--label); }
+.my-tape:focus-visible { outline-offset: -3px; outline-color: var(--ink); }
+.my-tape span { min-height: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); font: 800 1.25rem/1.1 var(--font-display), sans-serif; }
+.my-tape strong { flex: none; font: 400 .8125rem/1 var(--font-heading), sans-serif; }
+.my-group[data-empty="true"] .my-tapes { flex: none; height: 12rem; border: 2px dashed var(--line); border-bottom: 0; border-radius: 2px 2px 0 0; }
+.my-group[data-empty="true"] .my-decade { background: none; color: var(--label); }
+.my-facts { margin: -1px calc(50% - 50vw) 0; padding: .25rem calc(50vw - 50%) .75rem; background: var(--wood-edge); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .625rem; }
+.my-facts div { background: var(--label); color: var(--ink); border-radius: 2px; padding: .375rem .75rem; }
+.my-facts dt { font-size: .9375rem; line-height: 1.3; }
+.my-facts dd { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+.my-legend { margin-top: 1rem; color: var(--muted); }
+.my-below { display: grid; grid-template-columns: 3fr 2fr; gap: 3rem; margin-top: 3rem; }
+.scariest { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 1.75rem; align-items: center; margin-top: 1.5rem; }
+.scariest-box { transform: rotate(-3deg); text-decoration: none; }
+.scariest-box:hover { color: inherit; }
+.scariest-box .poster { opacity: 0; }
+.scariest-box:hover .poster[data-ready="true"], .scariest-box:focus-visible .poster[data-ready="true"] { opacity: 1; }
+.scariest-title { font-size: 1.375rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.scariest-note { margin-top: .75rem; color: var(--yellow); font: 600 1.75rem/1.15 var(--font-hand), cursive; overflow-wrap: anywhere; white-space: pre-line; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+.my-below .row { margin-top: 1rem; }
+.my-missing { background: var(--paper); color: var(--ink); padding: .75rem 1rem; border-radius: 2px; font: 800 1.5rem/1 var(--font-display), sans-serif; text-decoration: none; }
+.my-missing:hover { background: var(--label); color: var(--ink); }
+
 /* Назви на вузьких корінцях уже не вміщаються */
 @media (max-width: 78rem) { .tape { font-size: 0; flex-basis: 10px; } .fields { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 64rem) { .film-head { grid-template-columns: 18rem minmax(0, 1fr); } .film-box { --spine: 2.75rem; } .film-spine { font-size: 1.375rem; } }
@@ -376,5 +409,10 @@ html:has(.viewer[open]) { overflow: hidden; }
   .diary { grid-template-columns: minmax(0, 1fr); padding: 1.25rem; transform: none; }
   .fear { width: 2.875rem; height: 2.875rem; }
   .toolbar .inline-form { flex: 1 1 100%; flex-wrap: wrap; }
+  .my-shelf { --tapes: 16rem; --gap: 1.25rem; }
+  .my-group[data-empty="true"] { display: none; }
+  .my-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .my-below { grid-template-columns: minmax(0, 1fr); }
+  .scariest { grid-template-columns: 8rem minmax(0, 1fr); gap: 1.25rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

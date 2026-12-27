@@ -5,6 +5,7 @@ import { createList, deleteList, filmsWithStatus, moveLocal, reconnect, toggleIn
 import { displayTitle, FEAR } from "@/lib/labels";
 import type { Film } from "@/lib/types";
 import { FilmCard } from "./FilmCard";
+import { MyShelf } from "./MyShelf";
 import { usePost } from "./usePost";
 
 const SORTS: Record<string, [label: string, compare: ((a: Film, b: Film) => number) | null]> = {
@@ -28,6 +29,8 @@ export function Lists() {
         ...library.lists.map((list) => ({ ...list, custom: true })),
       ]
     : [];
+  // Підсумок складається з переглянутих. Доки їх немає, немає й вкладки, а lists[0] це «Переглянуто».
+  const summary = selected === "summary" && !!lists[0]?.films.length;
   const list = lists.find((item) => item.id === selected) ?? lists[0];
   const { data, failed, loading, retry } = usePost<{ films: Film[] }>(
     "/api/films",
@@ -55,12 +58,15 @@ export function Lists() {
     <>
       <div className="tabs" role="group" aria-label="Списки">
         {lists.map((item) => (
-          <button key={item.id} type="button" aria-pressed={item.id === list.id} onClick={() => setSelected(item.id)}>
+          <button key={item.id} type="button" aria-pressed={!summary && item.id === list.id} onClick={() => setSelected(item.id)}>
             {item.name} <span>{item.films.length}</span>
           </button>
         ))}
+        {lists[0].films.length > 0 && (
+          <button type="button" aria-pressed={summary} onClick={() => setSelected("summary")}>Підсумок</button>
+        )}
       </div>
-      <div className="toolbar">
+      {!summary && <div className="toolbar">
         {list.films.length > 1 && (
           <label className="field">
             <span>Сортування</span>
@@ -84,7 +90,7 @@ export function Lists() {
             if (confirm(`Видалити список «${list.name}»? Повернути його не можна.`)) deleteList(list.id);
           }}>Видалити список</button>
         )}
-      </div>
+      </div>}
 
       {!list.films.length ? (
         <div className="empty">
@@ -97,6 +103,8 @@ export function Lists() {
         <div className="empty"><p>Не вдалося завантажити фільми.</p><button type="button" className="button" onClick={retry}>Спробувати ще раз</button></div>
       ) : loading && !films.length ? (
         <p className="status">Збираю фільми…</p>
+      ) : summary && films.length > 0 ? (
+        <MyShelf films={films} marks={library?.marks ?? {}} />
       ) : (
         <ul className="grid">
           {films.map((film) => (
