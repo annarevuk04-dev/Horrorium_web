@@ -289,8 +289,31 @@ input::placeholder { color: #6b5d58; opacity: 1; }
 .cast span { color: var(--muted); }
 .film-body .stills-section { grid-column: 1 / -1; margin-top: 0; }
 .stills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
-.stills a { display: block; }
+.stills button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .stills img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--raised); border-radius: 2px; }
+/* Перегляд кадрів поверх сторінки. Кадри TMDB завжди 16:9, тож місце під них відоме наперед. */
+html:has(.viewer[open]) { overflow: hidden; }
+.viewer { width: 100%; height: 100dvh; max-width: none; max-height: none; padding: 1rem 0; border: 0; background: #14090f; color: var(--text); }
+.viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: .75rem; }
+.viewer::backdrop { background: none; }
+.viewer-close { justify-self: end; margin-right: clamp(1rem, 4vw, 3rem); }
+.viewer ul { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; outline: none; }
+.viewer li { flex: 0 0 100%; display: grid; place-items: center; scroll-snap-align: center; scroll-snap-stop: always; }
+.viewer img { width: min(100vw, (100dvh - 10rem) * 16 / 9, 80rem); aspect-ratio: 16 / 9; object-fit: contain; background: var(--raised) center / contain no-repeat; }
+.viewer-nav { display: flex; align-items: center; justify-content: center; gap: 1rem; }
+.viewer-nav p { min-width: 4.5rem; text-align: center; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) { .viewer ul { scroll-behavior: smooth; } }
+/* Телефон боком: кнопки стають обабіч, щоб кадр зайняв усю висоту */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .viewer { padding: .5rem 0; }
+  .viewer[open] { grid-template-rows: minmax(0, 1fr); }
+  .viewer img { width: min(100vw - 8.5rem, (100dvh - 1rem) * 16 / 9); }
+  .viewer .button, .viewer-nav p { position: absolute; z-index: 1; width: 3.25rem; min-width: 0; padding: 0; }
+  .viewer-close { top: .5rem; right: .5rem; margin: 0; font-size: 0; gap: 0; }
+  .viewer-nav .button { top: calc(50% - 1.375rem); left: .5rem; }
+  .viewer-nav .button:last-child { left: auto; right: .5rem; }
+  .viewer-nav p { bottom: .5rem; right: .5rem; }
+}
 .film-facts { margin-bottom: 4rem; }
 .facts { columns: 2; column-gap: clamp(2rem, 5vw, 4.5rem); }
 .facts li { break-inside: avoid; padding-bottom: 1.75rem; }

@@ -6,6 +6,7 @@ import { Cover, decadeKey } from "@/components/Cover";
 import { Diary } from "@/components/Diary";
 import { FilmActions } from "@/components/FilmActions";
 import { FilmCard } from "@/components/FilmCard";
+import { Stills } from "@/components/Stills";
 import { Trailer } from "@/components/Trailer";
 import { findFilm } from "@/lib/films";
 import { COUNTRIES, GENRES, TAGS, altTitle, displayTitle, formatNumber, formatRating, formatRuntime, plural } from "@/lib/labels";
@@ -145,16 +146,7 @@ async function About({ film }: { film: Film }) {
       {!!details?.stills.length && (
         <section className="stills-section">
           <h2>Кадри</h2>
-          <ul className="stills">
-            {details.stills.map((path, i) => (
-              <li key={path}>
-                <a href={`https://image.tmdb.org/t/p/w1280${path}`} target="_blank" rel="noreferrer">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- TMDB уже віддає зображення потрібного розміру */}
-                  <img src={`https://image.tmdb.org/t/p/w780${path}`} alt={`Кадр ${i + 1} із фільму «${displayTitle(film)}»`} loading="lazy" />
-                </a>
-              </li>
-            ))}
-          </ul>
+          <Stills paths={details.stills} title={displayTitle(film)} />
         </section>
       )}
     </>
