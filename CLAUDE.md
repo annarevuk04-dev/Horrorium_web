@@ -34,7 +34,15 @@ npm run catalog -- --fresh   # завантажити все з TMDB занов�
 
 ### Публікація
 
-Кожен push у `main` запускає збірку на Vercel (`vercel.json`): спершу `npm run db`, тоді `npm run catalog` і `npm run build`. Каталогу в git немає, тому Vercel збирає його сам за ключем `TMDB_TOKEN` зі своїх Environment Variables. Для перекладу фактів там мають бути ще два ключі Cloudflare, для входу `DATABASE_URL` (його додає Neon), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` і `BETTER_AUTH_SECRET`. Відповіді TMDB лежать там у `.next/cache`. Якщо кеш порожній (перша збірка або місяць без збірок), вона триває близько 17 хвилин.
+Кожен push у `main` запускає збірку на Vercel (`vercel.json`): спершу `npm run db`, тоді `npm run catalog` і `npm run build`. Каталогу в git немає, тому Vercel збирає його сам за ключем `TMDB_TOKEN` зі своїх Environment Variables. Для перекладу фактів там мають бути ще два ключі Cloudflare, для входу `DATABASE_URL` (його додає Neon), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` і `BETTER_AUTH_SECRET`. Відповіді TMDB лежать там у `.next/cache`. Якщо кеш порожній (перша збірка або місяць без збірок), вона триває близько 17 хвилин. Те саме, якщо у вікні Redeploy не поставити галочку Use existing Build Cache.
+
+### Правила роботи
+
+- **Коміт і push лише на прохання власниці.** Кожен push у `main` одразу оновлює публічний сайт. Репозиторій теж публічний.
+- **База одна для компʼютера й сайту.** `DATABASE_URL` у `.env.local` веде на справжні записи людей, тому нічого в ній не випробовуй. Для перевірок акаунтів запусти поза проєктом тимчасову базу (PGlite з `@electric-sql/pglite-socket`), передай `DATABASE_URL`, `BETTER_AUTH_SECRET` і `BETTER_AUTH_URL` змінними оточення (вони головніші за `.env.local`), виконай `npm run db` і `npx next start -p 3100`. Вхід через Google у ній не потрібен: додай рядки в `user` і `session`, а cookie `better-auth.session_token` це `токен.підпис`, де підпис HMAC-SHA256 від токена з `BETTER_AUTH_SECRET` у base64.
+- **Перевіряй і зібрану версію, і `npm run dev`** із ключем сесії: частину помилок Next.js видно лише в одному з режимів.
+- **Ключі** не показуй і не проси надсилати в чат. Паролі, ключі й згоди з умовами вводить сама власниця.
+- Крок плану починай лише після згоди власниці.
 
 ### Чого не видно з одного файлу
 
