@@ -1,0 +1,8 @@
+<!-- Значок вкладки: літера H, котушки касети як очі, під ними ікла. Краї стоять на парних координатах, щоб у 16 точках не розпливалися. З нього зроблено favicon.ico і apple-icon.png -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="4" fill="#ffe04a"/>
+  <path d="M2 2h8v6h12V2h8v28h-8V20H10v10H2z" fill="#2a1320"/>
+  <path d="M11 19.8h4l-2 7zM17 19.8h4l-2 7z" fill="#2a1320"/>
+  <circle cx="10" cy="14" r="3.2" fill="#ffe04a"/>
+  <circle cx="22" cy="14" r="3.2" fill="#ffe04a"/>
+</svg>
