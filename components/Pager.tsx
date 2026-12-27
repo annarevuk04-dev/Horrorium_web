@@ -16,22 +16,23 @@ function visiblePages(page: number, pages: number) {
 /** Сторінки архіву. hrefFor зберігає в адресі чинні фільтри. */
 export function Pager({ page, pages, hrefFor }: { page: number; pages: number; hrefFor: (page: number) => string }) {
   const numbers = visiblePages(page, pages);
+  const link = (n: number) => `${hrefFor(n)}#films`; // відкриваємо одразу список фільмів, а не верх сторінки
   const filters = [...new URLSearchParams(hrefFor(1).split("?")[1])];
   return (
     <nav className="pager" aria-label="Сторінки">
-      {page > 1 && <Link className="button" href={hrefFor(page - 1)}>Назад</Link>}
+      {page > 1 && <Link className="button" href={link(page - 1)}>Назад</Link>}
       <ul>
         {numbers.map((n, i) => (
           <li key={n ?? `gap-${i}`}>
             {n ? (
-              <Link href={hrefFor(n)} aria-label={`Сторінка ${n}`} aria-current={n === page ? "page" : undefined}>{formatNumber(n)}</Link>
+              <Link href={link(n)} aria-label={`Сторінка ${n}`} aria-current={n === page ? "page" : undefined}>{formatNumber(n)}</Link>
             ) : "…"}
           </li>
         ))}
       </ul>
-      {page < pages && <Link className="button primary" href={hrefFor(page + 1)}>Далі</Link>}
+      {page < pages && <Link className="button primary" href={link(page + 1)}>Далі</Link>}
       {numbers.includes(null) && (
-        <Form key={page} action="/" className="pager-jump">
+        <Form key={page} action="/#films" className="pager-jump">
           {filters.map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
           <label htmlFor="page">До сторінки</label>
           <input id="page" type="number" name="page" min={1} max={pages} required />

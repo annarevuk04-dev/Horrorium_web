@@ -65,7 +65,7 @@ async function Archive({ searchParams, title }: { searchParams: PageProps<"/">["
 
       <div className="under-shelf">
         <EveningPick search={toParams(query).slice(1)} rated={query.minRating > 0} />
-        <div className="results-head">
+        <div className="results-head" id="films">
           <p role="status">
             {total ? `Знайдено ${formatNumber(total)} ${plural(total, FILM_FORMS)}` : "Нічого не знайдено"}
             {query.director && `, режисура: ${query.director}`}
