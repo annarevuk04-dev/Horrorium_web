@@ -25,6 +25,16 @@ const started = Date.now();
 const today = new Date(started).toISOString().slice(0, 10);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** Запит разом із читанням відповіді: якщо вона обірветься на півдорозі, це теж невдача, яку можна повторити. */
+async function request(url, options) {
+  try {
+    const res = await fetch(url, options);
+    return { ok: res.ok, status: res.status, wait: Number(res.headers.get("retry-after")), data: res.ok ? await res.json() : null };
+  } catch (error) {
+    return { ok: false, status: error.message };
+  }
+}
+
 // 1. TMDB: перелік фільмів, рейтинги, голоси, режисери, країни, постери
 let slot = 0;
 async function tmdb(path, params, attempt = 1) {
@@ -35,11 +45,11 @@ async function tmdb(path, params, attempt = 1) {
   const headers = {};
   if (TOKEN.startsWith("eyJ")) headers.Authorization = `Bearer ${TOKEN}`;
   else url.searchParams.set("api_key", TOKEN);
-  const res = await fetch(url, { headers, signal: AbortSignal.timeout(20_000) }).catch((error) => ({ status: error.message }));
-  if (res.ok) return res.json();
+  const res = await request(url, { headers, signal: AbortSignal.timeout(20_000) });
+  if (res.ok) return res.data;
   if (res.status === 404) return null; // фільм на TMDB видалили
   if (attempt === 5 || res.status === 401) throw new Error(`TMDB ${path}: ${res.status}`);
-  await sleep((Number(res.headers?.get("retry-after")) || attempt * 2) * 1000);
+  await sleep((res.wait || attempt * 2) * 1000);
   return tmdb(path, params, attempt + 1);
 }
 
@@ -128,7 +138,7 @@ async function readMovies(ids) {
 
 // 2. Вікідані: піджанри, українські назви, статті у Вікіпедії
 async function sparql(query, attempt = 1) {
-  const res = await fetch("https://query.wikidata.org/sparql", {
+  const res = await request("https://query.wikidata.org/sparql", {
     method: "POST",
     headers: {
       "User-Agent": "Horrorium/0.1 (non-commercial film catalogue)",
@@ -137,10 +147,9 @@ async function sparql(query, attempt = 1) {
     },
     body: new URLSearchParams({ query }),
     signal: AbortSignal.timeout(60_000),
-  }).catch((error) => ({ ok: false, status: error.message }));
+  });
   if (res.ok) {
-    const { results } = await res.json();
-    return results.bindings.map((row) =>
+    return res.data.results.bindings.map((row) =>
       Object.fromEntries(Object.entries(row).map(([k, v]) => [k, v.value.replace(/^http:\/\/www\.wikidata\.org\/entity\//, "")])),
     );
   }
