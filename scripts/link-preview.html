@@ -1,0 +1,59 @@
+<!doctype html>
+<!--
+  Картинка, яку месенджери показують поруч із посиланням на сайт. Готовий файл: app/opengraph-image.png.
+  Щоб змінити її, відредагуй цей файл і зніми знову (потрібен інтернет для шрифтів):
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars \
+    --window-size=1200,630 --virtual-time-budget=8000 --user-data-dir="$(mktemp -d)" \
+    --screenshot=app/opengraph-image.png "file://$PWD/scripts/link-preview.html"
+  Кольори ті самі, що в app/globals.css. Постерів TMDB і кількості фільмів тут навмисно немає: кількість змінюється.
+-->
+<html lang="uk">
+<meta charset="utf-8">
+<title>Картинка для посилання</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Sofia+Sans+Extra+Condensed:wght@800&family=Sofia+Sans:wght@600&display=block">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; position: relative; background: #2a1320; color: #14130f; }
+  .sign { position: absolute; left: 56px; top: 44px; font: 400 104px/1 "Dela Gothic One"; color: #2a1320; background: #ffe04a; border: 8px solid #fff6bd; border-radius: 8px; padding: 12px 28px 22px; }
+  .what { position: absolute; left: 60px; top: 216px; font: 400 47px/1.1 "Dela Gothic One"; color: #fbeee2; }
+  .rail { position: absolute; inset: auto 0 0; height: 62px; background: #7d4a26; border-top: 20px solid #b0703c; }
+  .shelf { position: absolute; left: 0; bottom: 62px; height: 268px; display: flex; align-items: flex-end; gap: 6px; }
+  .decade { display: flex; align-items: flex-end; gap: 2px; height: 100%; }
+  .spine { width: 64px; height: 100%; background: var(--paper); border-radius: 3px; writing-mode: vertical-rl; transform: rotate(180deg); display: grid; place-items: center; font: 800 62px/1 "Sofia Sans Extra Condensed"; }
+  .tape { width: 27px; height: var(--h); overflow: hidden; border-radius: 2px; background: color-mix(in oklab, var(--paper), #fff var(--tint)); writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; padding: 12px 0; font: 600 18px/27px "Sofia Sans"; }
+  .box { position: absolute; left: 842px; bottom: 60px; width: 296px; height: 444px; background: #e4673a; border-radius: 3px; overflow: hidden; transform: rotate(3deg); transform-origin: 100% 100%; box-shadow: -14px 6px 0 #1b0b14; }
+  .box::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 9px; background: #a44d2d; }
+  .box p { padding: 24px 20px 0 32px; font: 800 60px/.95 "Sofia Sans Extra Condensed"; }
+  .box .art { position: absolute; left: 24px; top: 158px; width: 330px; }
+  .wear { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; fill: #e6d8c1; }
+  .wear .scratch { fill: none; stroke: #e6d8c1; stroke-width: .35; opacity: .55; }
+</style>
+<div class="sign">Horrorium</div>
+<p class="what">Архів фільмів жахів</p>
+
+<div class="shelf">
+  <div class="decade" style="--paper:#86aab0"><span class="spine">1940-ві</span><span class="tape" style="--h:91%;--tint:14%">Людина-вовк</span><span class="tape" style="--h:84%;--tint:28%">Cat People</span></div>
+  <div class="decade" style="--paper:#eb9a4a"><span class="spine">1950-ті</span><span class="tape" style="--h:86%;--tint:24%">Ґодзілла</span><span class="tape" style="--h:95%;--tint:10%">Дракула</span></div>
+  <div class="decade" style="--paper:#f2c41d"><span class="spine">1960-ті</span><span class="tape" style="--h:93%;--tint:12%">Психо</span><span class="tape" style="--h:82%;--tint:30%">Птахи</span></div>
+  <div class="decade" style="--paper:#e4673a"><span class="spine">1970-ті</span><span class="tape" style="--h:88%;--tint:20%">Екзорцист</span><span class="tape" style="--h:96%;--tint:9%">Чужий</span></div>
+  <div class="decade" style="--paper:#e58bab"><span class="spine">1980-ті</span><span class="tape" style="--h:94%;--tint:16%">Сяйво</span><span class="tape" style="--h:85%;--tint:30%">Гремліни</span></div>
+  <div class="decade" style="--paper:#6ba6d1"><span class="spine">1990-ті</span><span class="tape" style="--h:83%;--tint:26%">Крик</span><span class="tape" style="--h:92%;--tint:12%">Сонна лощина</span></div>
+  <div class="decade" style="--paper:#9db84a"><span class="spine">2000-ні</span></div>
+</div>
+<div class="shelf" style="left:1150px"><div class="decade" style="--paper:#b8a6e0"><span class="spine">2010-ті</span></div></div>
+<div class="rail"></div>
+
+<div class="box">
+  <p>Знайди свій наступний</p>
+  <svg class="art" viewBox="0 0 100 100" fill="#14130f">
+    <path d="M22 92V44a28 28 0 0 1 56 0v48l-9-9-9 9-10-9-10 9-9-9z"/>
+    <ellipse cx="40" cy="46" rx="5" ry="8" fill="#e4673a"/><ellipse cx="60" cy="46" rx="5" ry="8" fill="#e4673a"/>
+  </svg>
+  <svg class="wear" viewBox="0 0 100 150" preserveAspectRatio="none">
+    <path d="M0 0h4.2l-1.2.7-1.3.5-.8 1.4-.7 1z"/><path d="M100 0v5l-.8-1.3-.8-1.5-1.8-1-1.4-1.2z"/>
+    <path d="M100 150v-7l-1 1.8-.7 1.8-2 1.4-2.6 1z"/><path d="M0 150v-4l1 1.5 1.3 1 1.6.8z"/>
+    <path d="M100 96l-1.2 3 .5 4-1 4 1.7 3z"/><path d="M58 0l3 .9 5-.4 4 .5 3-1z"/>
+    <path class="scratch" d="M14 118l18-11"/><path class="scratch" d="M72 34l11 15"/>
+  </svg>
+</div>
+</html>

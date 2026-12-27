@@ -14,8 +14,12 @@ const heading = Dela_Gothic_One({ variable: "--font-heading", subsets: ["latin",
 const hand = Caveat({ variable: "--font-hand", subsets: ["latin", "cyrillic"], weight: "600", preload: false });
 
 export const metadata: Metadata = {
+  // Від цієї адреси рахується посилання на картинку opengraph-image.png, яку показують месенджери
+  metadataBase: new URL("https://horrorium-web.vercel.app"),
   title: { default: "Horrorium: архів фільмів жахів", template: "%s · Horrorium" },
-  description: "Архів фільмів жахів із рейтингами TMDB, фактами, власними списками та персональними порадами.",
+  description: "Знайди фільм на вечір, веди щоденник переглядів і отримуй поради за своїм смаком.",
+  openGraph: { type: "website", siteName: "Horrorium", locale: "uk_UA" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

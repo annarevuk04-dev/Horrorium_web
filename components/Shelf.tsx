@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FILM_FORMS, formatNumber, plural } from "@/lib/labels";
+import { FILM_FORMS, formatDecade, formatNumber, plural } from "@/lib/labels";
 
 type Props = {
   decades: { decade: number; count: number; titles: string[] }[];
@@ -24,7 +24,7 @@ export function Shelf({ decades, first, selected, hrefFor }: Props) {
           <Link key={decade} href={hrefFor(current ? null : decade)} scroll={false} className="decade"
             data-decade={Math.min(decade, 2020)} data-dim={!!selected && !current} aria-current={current || undefined}>
             <span className="spine">
-              <span className="spine-year">{decade === first ? "до 1930" : `${decade}-ті`}</span>
+              <span className="spine-year">{decade === first ? "до 1930" : formatDecade(decade)}</span>
               <span className="spine-count">{formatNumber(count)}<span className="sr-only"> {plural(count, FILM_FORMS)}</span></span>
             </span>
             {titles.map((title, i) => (

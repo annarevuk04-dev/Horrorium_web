@@ -1,7 +1,7 @@
 import "server-only";
 import { catalog, decadeOf, getFilm } from "./catalog";
 import { findFilms } from "./films";
-import { COUNTRIES, GENRES, TAGS, displayTitle } from "./labels";
+import { COUNTRIES, GENRES, TAGS, displayTitle, formatDecade } from "./labels";
 import { getTmdbRecommendations } from "./tmdb";
 import type { Film, Recommendation, Seed } from "./types";
 
@@ -43,7 +43,7 @@ function describe(key: string) {
   if (kind === "director") return value;
   if (kind === "genre") return GENRES[value]?.toLowerCase();
   if (kind === "country") return COUNTRIES[value];
-  return `${value}-ті`;
+  return formatDecade(Number(value));
 }
 
 export async function recommend(

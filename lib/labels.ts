@@ -35,5 +35,8 @@ export function plural(count: number, forms: [string, string, string]) {
 
 export const FILM_FORMS: [string, string, string] = ["фільм", "фільми", "фільмів"];
 
+/** Сорокові й двотисячні мають інші закінчення: 1940-ві, 2000-ні, решта 1980-ті. */
+export const formatDecade = (decade: number) => `${decade}-${decade === 1940 ? "ві" : decade === 2000 ? "ні" : "ті"}`;
+
 /** Рівні страху в щоденнику, від 1 до 5. */
 export const FEAR = ["Не страшно", "Трохи моторошно", "Страшно", "Дуже страшно", "Сплю зі світлом"];
