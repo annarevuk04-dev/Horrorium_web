@@ -1,10 +1,11 @@
 "use client";
 import { FEAR } from "@/lib/labels";
-import { setNote, toggleFear, useLibrary } from "@/lib/library";
+import { setNote, toggleFear, useLibrary, useSession } from "@/lib/library";
 
 /** Картка «Мій перегляд»: зʼявляється на сторінці фільму, щойно його позначено переглянутим. */
 export function Diary({ id }: { id: string }) {
   const mark = useLibrary()?.marks[id];
+  const { account } = useSession();
   if (mark?.status !== "seen") return null;
   const fear = mark.fear ?? 0;
   return (
@@ -26,7 +27,7 @@ export function Diary({ id }: { id: string }) {
         Нотатка
         <textarea rows={3} maxLength={2000} value={mark.note ?? ""} onChange={(e) => setNote(id, e.target.value)}
           placeholder="Що вразило найбільше?" />
-        <small>Зберігається сама, лише в цьому браузері.</small>
+        <small>{account === "user" ? "Зберігається сама у твоєму акаунті." : "Зберігається сама, лише в цьому браузері."}</small>
       </label>
     </section>
   );

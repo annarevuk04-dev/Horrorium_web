@@ -44,6 +44,16 @@ button, select, summary { cursor: pointer; }
 .site-header nav { display: flex; gap: 1.5rem; }
 .site-header nav a { text-decoration: none; padding-block: .5rem; border-bottom: 3px solid transparent; }
 .site-header nav a[aria-current] { border-color: var(--yellow); }
+@media (min-width: 48rem) { .site-header nav { margin-left: auto; } }
+.account { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .25rem .75rem; }
+.account-name { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.account p { flex-basis: 100%; text-align: right; font-size: .9375rem; color: var(--danger); }
+.account p:empty { display: none; }
+.offer { width: min(100% - 2 * clamp(1rem, 4vw, 3rem), 78rem); margin: .25rem auto 1rem; padding: 1rem 1.25rem; background: var(--label); color: var(--ink); border-radius: 3px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+.offer > div:first-child { flex: 1 1 24rem; }
+.offer .button { border-color: var(--ink); }
+.offer .button:first-child { background: var(--ink); color: var(--label); }
+.offer .button:disabled { opacity: .5; }
 .site-footer { padding-block: 1.5rem 2.5rem; color: var(--muted); font-size: .875rem; border-top: 1px solid var(--line); }
 .site-footer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem clamp(2rem, 5vw, 4.5rem); }
 .site-footer p { max-width: 75ch; }

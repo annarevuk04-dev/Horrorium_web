@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Caveat, Dela_Gothic_One, Sofia_Sans, Sofia_Sans_Extra_Condensed } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Account } from "@/components/Account";
+import { ImportOffer } from "@/components/ImportOffer";
 import { Nav } from "@/components/Nav";
 import "./globals.css";
 
@@ -23,7 +25,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <header className="site-header">
           <Link href="/" className="wordmark">Horrorium</Link>
           <Suspense><Nav /></Suspense>
+          <Suspense><Account /></Suspense>
         </header>
+        <ImportOffer />
         <main>{children}</main>
         {/* Джерела й застереження навмисно англійською: це юридичний текст для правовласників */}
         <footer className="site-footer" lang="en">

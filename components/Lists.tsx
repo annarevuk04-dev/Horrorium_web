@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { createList, deleteList, filmsWithStatus, toggleInList, toggleStatus, useLibrary, type Status } from "@/lib/library";
+import { createList, deleteList, filmsWithStatus, moveLocal, reconnect, toggleInList, toggleStatus, useLibrary, useSession, type Status } from "@/lib/library";
 import { displayTitle, FEAR } from "@/lib/labels";
 import type { Film } from "@/lib/types";
 import { FilmCard } from "./FilmCard";
@@ -16,6 +16,7 @@ const SORTS: Record<string, [label: string, compare: ((a: Film, b: Film) => numb
 
 export function Lists() {
   const library = useLibrary();
+  const { account, local, skipped } = useSession();
   const [selected, setSelected] = useState("seen");
   const [sort, setSort] = useState("added");
   const [name, setName] = useState("");
@@ -32,6 +33,9 @@ export function Lists() {
     "/api/films",
     list?.films.length ? JSON.stringify({ ids: list.films }) : null,
   );
+  if (account === "unavailable") {
+    return <div className="empty"><p>Не вдалося відкрити твої списки: акаунт зараз не відповідає.</p><button type="button" className="button" onClick={reconnect}>Спробувати ще раз</button></div>;
+  }
   if (!list) return <p className="status">Відкриваю списки…</p>;
 
   const films = list.films.length ? (data?.films ?? []).filter((film) => list.films.includes(film.id)) : [];
@@ -120,7 +124,19 @@ export function Lists() {
           </ul>
         </section>
       )}
-      <p className="hint">Списки й щоденник зберігаються лише в цьому браузері. Якщо очистити його дані, вони зникнуть.</p>
+      <p className="hint">
+        {account === "user"
+          ? "Списки й щоденник зберігаються у твоєму акаунті."
+          : "Списки й щоденник зберігаються лише в цьому браузері. Якщо очистити його дані, вони зникнуть."}
+      </p>
+      {account === "user" && skipped && local.marks + local.lists > 0 && (
+        <p className="hint">
+          У цьому браузері є ще записи, зроблені без входу. Їх видно, коли вийти з акаунта.{" "}
+          <button type="button" className="button small" onClick={async () => {
+            if (!(await moveLocal())) alert("Перенести не вдалося, у браузері все лишилося як було. Спробуй ще раз.");
+          }}>Перенести в акаунт</button>
+        </p>
+      )}
     </>
   );
 }

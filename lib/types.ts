@@ -20,3 +20,17 @@ export type Film = {
 export type Recommendation = { film: Film; reason: string };
 
 export type Seed = { id: string; vote?: 1 | -1 };
+
+export type User = { id: string; name: string };
+
+export type Status = "seen" | "want";
+/** at: коли фільм позначено. fear: рівень страху від 1 до 5. */
+export type Mark = { status?: Status; vote?: 1 | -1; fear?: number; note?: string; at: number };
+export type CustomList = { id: string; name: string; films: string[] };
+export type Library = { marks: Record<string, Mark>; lists: CustomList[]; hideSeen: boolean };
+/** Зміна, яку браузер надсилає в акаунт. null означає «стерти». */
+export type Change = {
+  marks?: Record<string, Mark | null>;
+  lists?: Record<string, Omit<CustomList, "id"> | null>;
+  hideSeen?: boolean;
+};
