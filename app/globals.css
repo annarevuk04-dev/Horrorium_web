@@ -204,10 +204,11 @@ input::placeholder { color: #6b5d58; opacity: 1; }
   container-type: inline-size; position: relative; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 2px;
   background: var(--paper); color: var(--ink); --detail: var(--ink); display: flex; flex-direction: column;
 }
-.cover-title { padding: 8cqi 9cqi 0 10cqi; font-size: 17cqi; min-height: 40cqi; margin-bottom: 3cqi; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
-.cover-title[data-size="m"] { font-size: 16cqi; -webkit-line-clamp: 3; }
-.cover-title[data-size="s"] { font-size: 13cqi; }
-.cover-title[data-size="xs"] { font-size: 10.5cqi; -webkit-line-clamp: 5; }
+/* flex: none, інакше великий малюнок стискає назву й обрізає останній рядок */
+.cover-title { flex: none; padding: 8cqi 9cqi 0 10cqi; font-size: 17cqi; min-height: 40cqi; margin-bottom: 3cqi; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.cover-title[data-size="m"] { font-size: 16cqi; }
+.cover-title[data-size="s"] { font-size: 13cqi; -webkit-line-clamp: 5; }
+.cover-title[data-size="xs"] { font-size: 10.5cqi; -webkit-line-clamp: 8; }
 .cover-art { flex: 1; min-height: 0; margin: 4cqi 7cqi 4cqi 10cqi; background: var(--ink); color: var(--paper); padding: 5cqi; }
 .cover-foot { flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0 7cqi 0 10cqi; padding-bottom: 6cqi; font-size: max(6.5cqi, .6875rem); font-weight: 600; line-height: 1.2; }
 /* bleed: малюнок виходить за край обкладинки */

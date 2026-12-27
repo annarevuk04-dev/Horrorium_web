@@ -140,7 +140,7 @@ export function Cover({ film, large = false }: { film: Film; large?: boolean }) 
   // На сторінці фільму назва стоїть поруч, тому велика обкладинка показує лише малюнок.
   const layout = large ? "emblem" : LAYOUTS[Math.floor(number / 7) % LAYOUTS.length];
   const longest = Math.max(...title.split(/\s+/).map((word) => word.length));
-  const size = longest > 14 ? "xs" : longest > 11 || title.length > 34 ? "s" : longest > 8 || title.length > 18 ? "m" : "l";
+  const size = longest > 14 || title.length > 55 ? "xs" : longest > 11 || title.length > 34 ? "s" : longest > 8 || title.length > 18 ? "m" : "l";
   return (
     <div className="cover" data-decade={decadeKey(film.year)} data-layout={layout} aria-hidden="true">
       {!large && <span className="cover-title" data-size={size}>{title}</span>}
