@@ -230,7 +230,13 @@ input::placeholder { color: #6b5d58; opacity: 1; }
 .wear { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; fill: var(--cardboard); pointer-events: none; }
 .wear .scratch { fill: none; stroke: var(--cardboard); stroke-width: .35; opacity: .55; }
 
-.pager { display: flex; gap: .75rem; margin-top: 3rem; }
+.pager { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 3rem; }
+.pager ul { display: flex; align-items: center; gap: .25rem; color: var(--muted); }
+.pager li a { display: grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; padding-inline: .5rem; border-radius: 3px; color: var(--text); font-weight: 600; text-decoration: none; }
+.pager li a:hover { background: var(--raised); }
+.pager li a[aria-current] { background: var(--label); color: var(--ink); }
+.pager-jump { display: flex; align-items: center; gap: .625rem; margin-left: auto; }
+.pager-jump input { width: 5.5rem; }
 
 /* Стіна за коробкою пофарбована в колір десятиліття, коробка стоїть на полиці */
 .film-band { background: var(--paper); color: var(--ink); margin: -1.5rem calc(50% - 50vw) 26px; padding-top: clamp(1.5rem, 4vw, 3rem); border-bottom: 16px solid var(--wood); box-shadow: 0 26px 0 var(--wood-edge); }
@@ -357,6 +363,8 @@ html:has(.viewer[open]) { overflow: hidden; }
   .facts { columns: 1; }
   .stills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pager ul { flex-basis: 100%; justify-content: space-between; order: -1; }
+  .pager-jump { flex-basis: 100%; margin-left: 0; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 2rem 0; }
   .film-head, .film-body { grid-template-columns: minmax(0, 1fr); }
   .film-box { width: 14rem; }

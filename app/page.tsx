@@ -4,6 +4,7 @@ import { EveningPick } from "@/components/EveningPick";
 import { FilmCard } from "@/components/FilmCard";
 import { Filters, type Values } from "@/components/Filters";
 import { HideSeen } from "@/components/HideSeen";
+import { Pager } from "@/components/Pager";
 import { Shelf } from "@/components/Shelf";
 import { FIRST_DECADE, SORTS, catalog, decades, parseQuery, searchCatalog, type Query } from "@/lib/catalog";
 import { COUNTRIES, FILM_FORMS, GENRES, TAGS, formatNumber, plural } from "@/lib/labels";
@@ -68,7 +69,7 @@ async function Archive({ searchParams, title }: { searchParams: PageProps<"/">["
           <p role="status">
             {total ? `Знайдено ${formatNumber(total)} ${plural(total, FILM_FORMS)}` : "Нічого не знайдено"}
             {query.director && `, режисура: ${query.director}`}
-            {pages > 1 && `, сторінка ${page} з ${formatNumber(pages)}`}
+            {pages > 1 && `, сторінка ${formatNumber(page)} із ${formatNumber(pages)}`}
           </p>
           <HideSeen />
         </div>
@@ -79,12 +80,7 @@ async function Archive({ searchParams, title }: { searchParams: PageProps<"/">["
 
       <ul className="grid">{films.map((film) => <FilmCard key={film.id} film={film} hideable />)}</ul>
 
-      {pages > 1 && (
-        <nav className="pager" aria-label="Сторінки">
-          {page > 1 && <Link className="button" href={toParams(query, { page: page - 1 })}>Назад</Link>}
-          {page < pages && <Link className="button primary" href={toParams(query, { page: page + 1 })}>Далі</Link>}
-        </nav>
-      )}
+      {pages > 1 && <Pager page={page} pages={pages} hrefFor={(n) => toParams(query, { page: n })} />}
     </>
   );
 }
