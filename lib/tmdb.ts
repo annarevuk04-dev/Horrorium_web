@@ -7,7 +7,7 @@ import { FILM_PARTS, toFilm, type TmdbMovie } from "./tmdb-film";
 const TOKEN = process.env.TMDB_TOKEN?.trim();
 export const tmdbEnabled = !!TOKEN;
 
-const MAX_STILLS = 6;
+const MAX_BACKDROPS = 14; // із запасом: повтори відсіює lib/stills.ts
 
 type Find = { movie_results: { id: number }[] };
 type Video = { key: string; site: string; type: string; official: boolean; iso_639_1: string };
@@ -67,7 +67,7 @@ async function details(tmdbId: number) {
   return {
     overview: { uk: overview("uk"), en: overview("en") || data.overview },
     trailer: trailer?.key ?? null,
-    stills: data.images.backdrops.slice(0, MAX_STILLS).map((image) => image.file_path),
+    backdrops: data.images.backdrops.slice(0, MAX_BACKDROPS).map((image) => image.file_path),
     cast: data.credits.cast.slice(0, 8).map(({ id, name, character }) => ({ id, name, character })),
   };
 }

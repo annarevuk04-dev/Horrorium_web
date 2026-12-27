@@ -11,6 +11,7 @@ import { Trailer } from "@/components/Trailer";
 import { findFilm } from "@/lib/films";
 import { COUNTRIES, GENRES, TAGS, altTitle, displayTitle, formatNumber, formatRating, formatRuntime, plural } from "@/lib/labels";
 import { recommend } from "@/lib/recommend";
+import { pickStills } from "@/lib/stills";
 import { getDetails } from "@/lib/tmdb";
 import type { Film } from "@/lib/types";
 import { getWiki, ukrainianFacts, ukrainianIntro } from "@/lib/wikipedia";
@@ -143,14 +144,20 @@ async function About({ film }: { film: Film }) {
           </section>
         )}
       </div>
-      {!!details?.stills.length && (
+      {!!details?.backdrops.length && (
         <section className="stills-section">
           <h2>Кадри</h2>
-          <Stills paths={details.stills} title={displayTitle(film)} />
+          <Suspense fallback={<p className="status">Добираю різні кадри…</p>}>
+            <Frames backdrops={details.backdrops} title={displayTitle(film)} />
+          </Suspense>
         </section>
       )}
     </>
   );
+}
+
+async function Frames({ backdrops, title }: { backdrops: string[]; title: string }) {
+  return <Stills paths={await pickStills(backdrops)} title={title} />;
 }
 
 /** Лише посилання: чи є фільм на Megogo, ми не знаємо, а дані JustWatch із TMDB не показуємо, бо їх треба підписувати. */
