@@ -361,6 +361,7 @@ html:has(.viewer[open]) { overflow: hidden; }
   .spine-count { display: none; }
   .fields .fields-toggle { display: inline-flex; }
   .fields[data-open="false"] .field:not(:first-child) { display: none; }
+  .fields .field:last-child { grid-column: 1 / -1; }
   .facts { columns: 1; }
   .stills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }

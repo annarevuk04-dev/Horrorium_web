@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-export type Values = Record<"q" | "director" | "sort" | "decade" | "tag" | "genre" | "country" | "rating", string>;
+export type Values = Record<"q" | "director" | "sort" | "decade" | "tag" | "genre" | "country" | "rating" | "runtime", string>;
 type Options = Record<"sorts" | "tags" | "genres" | "countries", [string, string][]>;
 
 type Props = { values: Values; options: Options; active: boolean; title: React.ReactNode; shelf: React.ReactNode };
@@ -12,7 +12,7 @@ export function Filters({ values, options, active, title, shelf }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   // На телефоні фільтри згорнуті, щоб фільми було видно одразу. Активні показуємо розгорнутими.
-  const used = [values.tag, values.genre, values.country, values.rating].filter(Boolean).length;
+  const used = [values.tag, values.genre, values.country, values.rating, values.runtime].filter(Boolean).length;
   const [open, setOpen] = useState(used > 0);
 
   function apply(form: HTMLFormElement) {
@@ -56,6 +56,7 @@ export function Filters({ values, options, active, title, shelf }: Props) {
         {select("genre", "Поєднання з", [["", "Будь-яке"], ...options.genres])}
         {select("country", "Країна", [["", "Усі"], ...options.countries])}
         {select("rating", "Рейтинг TMDB", [["", "Будь-який"], ["5", "від 5"], ["6", "від 6"], ["7", "від 7"], ["8", "від 8"]])}
+        {select("runtime", "Тривалість", [["", "Будь-яка"], ["90", "до 90 хв"], ["105", "до 105 хв"], ["120", "до 120 хв"]])}
       </div>
       {active && <Link href="/" scroll={false} className="reset">Скинути все й показати весь архів</Link>}
     </form>

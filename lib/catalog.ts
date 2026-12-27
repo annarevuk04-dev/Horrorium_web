@@ -77,6 +77,7 @@ export type Query = {
   genre?: string;
   country?: string;
   minRating: number;
+  maxRuntime: number; // хвилини, 0 означає «будь-яка»
   page: number;
 };
 
@@ -104,6 +105,7 @@ export function parseQuery(params: RawParams): Query {
     genre: get("genre"),
     country: get("country"),
     minRating: number("rating"),
+    maxRuntime: number("runtime"),
     page: Math.max(1, Math.floor(number("page")) || 1),
   };
 }
@@ -133,6 +135,7 @@ function matching(query: Query) {
 
   for (const { film, names, haystack } of catalog().entries) {
     if (film.rating < query.minRating) continue;
+    if (query.maxRuntime && !(film.runtime && film.runtime <= query.maxRuntime)) continue;
     if (query.director && !film.directors.includes(query.director)) continue;
     if (query.decade && decadeOf(film.year) !== query.decade) continue;
     if (query.tag && !film.tags.includes(query.tag)) continue;
