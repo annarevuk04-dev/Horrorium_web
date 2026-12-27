@@ -44,6 +44,77 @@ const MOTIFS: Record<string, React.ReactNode> = {
       <path d="M47 10h6v80h-6zM16 45h68v6H16zM60 90V70a7 7 0 1 1 14 0v20z" fill="var(--detail)" />
     </>
   ),
+  hand: (
+    <>
+      <rect x="24" y="46" width="48" height="46" rx="15" />
+      <rect x="24" y="22" width="10.5" height="44" rx="5.2" />
+      <rect x="36.5" y="9" width="10.5" height="50" rx="5.2" />
+      <rect x="49" y="7" width="10.5" height="50" rx="5.2" />
+      <rect x="61.5" y="17" width="10.5" height="44" rx="5.2" />
+      <rect x="70" y="42" width="11.5" height="38" rx="5.7" transform="rotate(32 75 72)" />
+      <path d="M31 69c9-14 25-14 34 0-9 14-25 14-34 0z" fill="var(--detail)" />
+      <circle cx="48" cy="69" r="5.5" />
+    </>
+  ),
+  drips: <path d="M4 6h92v30c0 8-12 8-12 0v-4c0-6-9-6-9 0v34c0 9-13 9-13 0V44c0-6-9-6-9 0v40c0 10-14 10-14 0V40c0-6-9-6-9 0v18c0 8-12 8-12 0V34c0-6-9-6-9 0v8c0 7-5 7-5 0z" />,
+  mask: (
+    <>
+      <path d="M12 12c25 9 51 9 76 0 5 40-7 68-38 80C19 80 7 52 12 12z" />
+      <path d="M23 45c2-15 19-15 22 0-6-6-16-6-22 0zM55 45c3-15 20-15 22 0-6-6-16-6-22 0zM22 56c17 8 39 8 56 0-3 19-14 27-28 27S25 75 22 56z" fill="var(--detail)" />
+      <path d="M34 60l6 10 6-9zM54 61l6 9 6-10z" />
+    </>
+  ),
+  phone: (
+    <>
+      <path d="M40 4c-16 4-24 22-24 40s8 36 24 40l13-6c3-1 4-4 3-7l-4-13c-1-3-4-5-7-4l-7 1c-3-7-3-15 0-22l7 1c3 1 6-1 7-4l4-13c1-3 0-6-3-7z" />
+      <path d="M46 82c3 12 12 12 14 4s8-10 12-2 10 4 10-4-6-10-10-14 2-12 10-12" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+    </>
+  ),
+  bone: (
+    <g transform="rotate(-42 50 50)">
+      <rect x="16" y="41" width="68" height="18" />
+      <circle cx="14" cy="39" r="12" />
+      <circle cx="14" cy="61" r="12" />
+      <circle cx="86" cy="39" r="12" />
+      <circle cx="86" cy="61" r="12" />
+    </g>
+  ),
+  gasmask: (
+    <>
+      <path d="M50 6C24 6 12 25 14 47c1 15 9 24 20 28h32c11-4 19-13 20-28C88 25 76 6 50 6z" />
+      <circle cx="32" cy="42" r="12.5" fill="var(--detail)" />
+      <circle cx="68" cy="42" r="12.5" fill="var(--detail)" />
+      <circle cx="50" cy="75" r="21" fill="var(--detail)" />
+      <circle cx="50" cy="75" r="17" />
+      <path d="M40 67h20v3.5H40zM37 73.5h26V77H37zM40 80h20v3.5H40z" fill="var(--detail)" />
+    </>
+  ),
+  tree: (
+    <>
+      <path d="M50 3l22 28H62l19 27H69l20 28H56v11H44V86H11l20-28H19l19-27H28z" />
+      <path d="M33 52l13 6c-3 7-12 5-13-6zM67 52l-13 6c3 7 12 5 13-6zM34 68l6 5 5-5 5 5 5-5 5 5 6-5-6 12-5-4-5 4-5-4-5 4z" fill="var(--detail)" />
+    </>
+  ),
+  book: (
+    <>
+      <path d="M50 24C38 14 22 12 5 16v64c17-4 33-2 45 8 12-10 28-12 45-8V16c-17-4-33-2-45 8z" />
+      <path d="M48.5 25h3v60h-3zM14 30c9-1 18 0 26 4v4c-8-4-17-5-26-4zM14 43c9-1 18 0 26 4v4c-8-4-17-5-26-4zM14 56c9-1 18 0 26 4v4c-8-4-17-5-26-4zM86 30c-9-1-18 0-26 4v4c8-4 17-5 26-4zM86 43c-9-1-18 0-26 4v4c8-4 17-5 26-4zM86 56c-9-1-18 0-26 4v4c8-4 17-5 26-4z" fill="var(--detail)" />
+    </>
+  ),
+  reel: (
+    <>
+      <circle cx="46" cy="48" r="42" />
+      <path d="M46 82h50v8H46z" />
+      <g fill="var(--detail)">
+        <circle cx="46" cy="22" r="10.5" />
+        <circle cx="70.7" cy="40" r="10.5" />
+        <circle cx="61.3" cy="69" r="10.5" />
+        <circle cx="30.7" cy="69" r="10.5" />
+        <circle cx="21.3" cy="40" r="10.5" />
+        <circle cx="46" cy="48" r="4.5" />
+      </g>
+    </>
+  ),
 };
 
 const BY_TAG: Record<string, (keyof typeof MOTIFS)[]> = {
@@ -51,8 +122,11 @@ const BY_TAG: Record<string, (keyof typeof MOTIFS)[]> = {
   supernatural: ["ghost", "keyhole", "moon"], slasher: ["blade", "eye"], giallo: ["blade", "eye", "keyhole"],
   psychological: ["spiral", "stairs"], gothic: ["window", "stairs"], "found-footage": ["eye"], satanic: ["keyhole", "moon"],
   monster: ["claws", "eye"], zombie: ["door", "claws"], "scifi-horror": ["eye", "spiral"],
+  body: ["hand"], splatter: ["drips"], "comedy-horror": ["mask"], teen: ["phone"], cannibal: ["bone"], apocalypse: ["gasmask"],
+  christmas: ["tree"], anthology: ["book"], silent: ["reel"],
 };
-const FALLBACK = Object.keys(MOTIFS);
+/** Для фільмів без піджанру. Ялинки, кістки й решти промовистих малюнків тут немає, щоб не вводити в оману. */
+const FALLBACK: (keyof typeof MOTIFS)[] = ["moon", "fangs", "eye", "keyhole", "stairs", "door", "spiral", "blade", "claws", "ghost", "window"];
 
 /** Три композиції, щоб полиця не виглядала надрукованою за одним шаблоном. */
 const LAYOUTS = ["frame", "bleed", "dark"];

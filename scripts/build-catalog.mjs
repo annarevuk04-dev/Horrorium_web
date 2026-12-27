@@ -1,4 +1,5 @@
 // Збирає data/catalog.json: повнометражні жахи з TMDB, доповнені Вікіданими.
+// Піджанри беремо з обох джерел: коди wd і tmdb у lib/labels.json.
 //   npm run catalog              довантажити з TMDB лише те, чого ще немає в data/raw
 //   npm run catalog -- --fresh   завантажити все заново, разом зі свіжими рейтингами (близько 15 хвилин)
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -12,6 +13,7 @@ const labels = JSON.parse(readFileSync(new URL("../lib/labels.json", import.meta
 const PORN = "Q185529";
 const HORROR = "27";
 const MIN_RUNTIME = 60;
+const FIRST_DAY = "1890-01-01";
 const PER_SECOND = 30; // TMDB просить не більше ніж близько 40 запитів на секунду
 const MAX_AGE = 150 * 24 * 3600 * 1000; // умови TMDB дозволяють зберігати дані не довше 6 місяців
 
@@ -47,22 +49,32 @@ async function inParallel(items, work) {
 }
 
 /** TMDB віддає не більше 500 сторінок на запит, тож завеликий проміжок часу ділимо навпіл. */
-async function discover(from, to, found) {
+async function discover(from, to, found, extra) {
   const params = {
     with_genres: HORROR, include_adult: "false", "with_runtime.gte": MIN_RUNTIME, "vote_count.gte": 1,
-    "primary_release_date.gte": from, "primary_release_date.lte": to, sort_by: "primary_release_date.asc",
+    "primary_release_date.gte": from, "primary_release_date.lte": to, sort_by: "primary_release_date.asc", ...extra,
   };
   const first = await tmdb("/discover/movie", params);
   if (first.total_pages >= 500) {
     const middle = (Date.parse(from) + Date.parse(to)) / 2;
     const day = (time) => new Date(time).toISOString().slice(0, 10);
-    await Promise.all([discover(from, day(middle), found), discover(day(middle + 86_400_000), to, found)]);
+    await Promise.all([discover(from, day(middle), found, extra), discover(day(middle + 86_400_000), to, found, extra)]);
     return;
   }
   const add = (page) => page.results.forEach((movie) => found.add(movie.id));
   add(first);
   const pages = Array.from({ length: Math.max(0, first.total_pages - 1) }, (_, i) => i + 2);
   await inParallel(pages, async (page) => add(await tmdb("/discover/movie", { ...params, page })));
+}
+
+/** Піджанри за тегами TMDB: для кожного піджанру питаємо всі фільми, що мають хоча б один із його тегів. */
+async function readTags() {
+  const byTag = new Map();
+  await Promise.all(Object.entries(labels.tags).map(async ([tag, { tmdb: ids }]) => {
+    byTag.set(tag, new Set());
+    await discover(FIRST_DAY, today, byTag.get(tag), { with_keywords: ids.join("|") });
+  }));
+  return byTag;
 }
 
 /** Залишаємо лише те, що потрібне каталогу: повна відповідь у десятки разів більша. */
@@ -172,7 +184,7 @@ const invert = (group) =>
 for (const file of [RAW, OUT]) mkdirSync(new URL(".", file), { recursive: true });
 console.time("Готово за");
 const found = new Set();
-const [wiki] = await Promise.all([readWikidata(), discover("1890-01-01", today, found)]);
+const [wiki, tagged] = await Promise.all([readWikidata(), readTags(), discover(FIRST_DAY, today, found)]);
 // Вікідані нових фільмів не додають: там жахами названо й «Убити Білла», і «Гравітацію».
 
 const films = new Map(); // за номером TMDB
@@ -203,6 +215,13 @@ for (const { f, v } of wiki.genres) {
   // «Будка (фільм, 1972)» → «Будка»
   const uk = wiki.ukTitles.get(f)?.replace(/\s*\([^)]*\)$/, "");
   if (uk && /[а-яіїєґ]/i.test(uk) && uk !== film.title) film.uk = uk;
+}
+// Вікідані точніші, але знають мало фільмів, тож теги TMDB дописуємо після них
+for (const [tag, ids] of tagged) {
+  for (const id of ids) {
+    const film = films.get(id);
+    if (film && !film.tags.includes(tag)) film.tags.push(tag);
+  }
 }
 for (const [lang, rows] of Object.entries(wiki.articles)) {
   for (const { f, v } of rows) {

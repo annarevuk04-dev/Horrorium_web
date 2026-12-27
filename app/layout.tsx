@@ -47,7 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <p>
               Facts and some descriptions: <a href="https://www.wikipedia.org">Wikipedia</a>, licensed under{" "}
               <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.en">CC BY-SA 4.0</a>.
-              Subgenres: <a href="https://www.wikidata.org">Wikidata</a>.
+              Subgenres: <a href="https://www.wikidata.org">Wikidata</a> and TMDB.
             </p>
           </div>
           <div>
