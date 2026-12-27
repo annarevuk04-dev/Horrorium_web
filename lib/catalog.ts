@@ -77,15 +77,8 @@ export type Query = {
   genre?: string;
   country?: string;
   minRating: number;
-  minVotes: number; // поріг ставимо самі, у формі його немає
   page: number;
 };
-
-/**
- * Без порога нагорі рейтингу опиняються фільми з десятком захоплених голосів.
- * Коли людина шукає конкретну назву або всі фільми режисера, поріг не потрібен.
- */
-const defaultVotes = (exact: boolean, sort: Sort) => (exact ? 0 : sort === "rating" ? 300 : sort === "obscure" ? 10 : 30);
 
 type RawParams = Record<string, string | string[] | undefined>;
 
@@ -111,14 +104,19 @@ export function parseQuery(params: RawParams): Query {
     genre: get("genre"),
     country: get("country"),
     minRating: number("rating"),
-    minVotes: defaultVotes(!!(q || director), sort),
     page: Math.max(1, Math.floor(number("page")) || 1),
   };
 }
 
+/**
+ * Рейтинг для сортування: що менше голосів, то ближче він до середнього (6,3).
+ * Інакше нагорі опинилися б фільми з десятком захоплених голосів. Фільми без рейтингу йдуть останніми.
+ */
+const weighted = ({ rating, votes }: Film) => (rating ? (rating * votes + 6.3 * 300) / (votes + 300) : 0);
+
 const COMPARE: Record<Sort, (a: Film, b: Film) => number> = {
   popular: (a, b) => b.votes - a.votes,
-  rating: (a, b) => b.rating - a.rating || b.votes - a.votes,
+  rating: (a, b) => weighted(b) - weighted(a) || b.votes - a.votes,
   newest: (a, b) => b.year - a.year || b.votes - a.votes,
   oldest: (a, b) => a.year - b.year || b.votes - a.votes,
   obscure: (a, b) => a.votes - b.votes || b.rating - a.rating,
@@ -134,7 +132,7 @@ function matching(query: Query) {
   if (query.q && !needle) return matches;
 
   for (const { film, names, haystack } of catalog().entries) {
-    if (film.votes < query.minVotes || film.rating < query.minRating) continue;
+    if (film.rating < query.minRating) continue;
     if (query.director && !film.directors.includes(query.director)) continue;
     if (query.decade && decadeOf(film.year) !== query.decade) continue;
     if (query.tag && !film.tags.includes(query.tag)) continue;
@@ -165,11 +163,17 @@ export function searchCatalog(query: Query) {
 
 // Нижче цього рейтингу фільм на вечір не пропонуємо, якщо людина сама не вибрала інший.
 const PICK_RATING = 6;
+// Архів показує всі фільми, а на вечір радимо ті, які бачило хоч трохи людей.
+const PICK_VOTES = 30;
 
 /** Випадковий фільм на вечір. drawn: уже витягнуті касети, останню витягнуто щойно. */
 export function pickFilm(query: Query, { only, seen, drawn }: { only?: Film[]; seen: string[]; drawn: string[] }) {
   const skip = new Set(seen);
   let pool = only ?? matching(query).map(({ film }) => film).filter((film) => !skip.has(film.id));
+  if (!only && !query.q && !query.director) {
+    const known = pool.filter((film) => film.votes >= PICK_VOTES);
+    if (known.length) pool = known;
+  }
   if (!only && !query.minRating) {
     const good = pool.filter((film) => film.rating >= PICK_RATING);
     if (good.length) pool = good;
