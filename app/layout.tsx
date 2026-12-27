@@ -60,6 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               property of their respective owners and appear for informational purposes only; no ownership,
               affiliation or endorsement is claimed. Content is provided “as is”, without warranties of any kind.
             </p>
+            <p><Link href="/privacy">Privacy policy</Link></p>
           </div>
         </footer>
       </body>
