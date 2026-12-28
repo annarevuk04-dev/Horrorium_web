@@ -15,7 +15,7 @@ export function Diary({ id }: { id: string }) {
         <legend>Наскільки було страшно?</legend>
         <div className="row">
           {FEAR.map((label, i) => (
-            <button key={label} type="button" className="fear" title={label} aria-label={`${i + 1} з 5: ${label}`}
+            <button key={label} type="button" className="fear" title={label} aria-label={`${i + 1} із 5: ${label}`}
               aria-pressed={fear === i + 1} data-on={i < fear} onClick={() => toggleFear(id, i + 1)}>
               {i + 1}
             </button>

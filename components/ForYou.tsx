@@ -28,7 +28,7 @@ export function ForYou({ starters }: { starters: Film[] }) {
           Що з цього вже переглянуто? Познач {ENOUGH} фільми, і тут зʼявиться добірка під твій смак.
         </p>
         <div className="results-head">
-          <p role="status">Позначено {liked} з {ENOUGH}</p>
+          <p role="status">Позначено {liked} із {ENOUGH}</p>
           {liked > 0 && <button type="button" className="button" onClick={() => setReady(true)}>Показати добірку вже зараз</button>}
         </div>
         <ul className="grid picker">{starters.map((film) => <FilmCard key={film.id} film={film} />)}</ul>

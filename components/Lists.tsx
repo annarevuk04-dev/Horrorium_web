@@ -172,7 +172,7 @@ function diaryNote(mark?: { fear?: number; note?: string }) {
   if (!mark?.fear && !mark?.note) return undefined;
   return (
     <>
-      {mark.fear && <span className="card-fear">Страх {mark.fear} з 5: {FEAR[mark.fear - 1].toLowerCase()}</span>}
+      {mark.fear && <span className="card-fear">Страх {mark.fear} із 5: {FEAR[mark.fear - 1].toLowerCase()}</span>}
       {mark.note && <span className="card-diary">{mark.note}</span>}
     </>
   );

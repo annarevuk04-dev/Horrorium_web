@@ -22,6 +22,23 @@ const FILMS = [
   film("lucky", { ...main, title: "Lucky", aka: ["Shchaslyvchyk"], year: 2001, runtime: 80, rating: 10, votes: 5 }),
   // Голосів замало для рейтингу, тривалість невідома.
   film("unrated", { ...main, title: "Old", year: 1915, rating: 0, votes: 2 }),
+  // Різні написання, помилки й роки. Позначки main не мають, щоб не змінювати перевірок вище.
+  film("halloween", { title: "Halloween", uk: "Геловін", year: 1978, votes: 900 }),
+  film("halloween-new", { title: "Halloween", uk: "Хелловін", year: 2018, votes: 800 }),
+  film("halloween-ends", { title: "Halloween Ends", uk: "Хелловін. Кінець", year: 2022, votes: 950 }),
+  film("egzotyst", { title: "Екзотист", year: 1950, votes: 5000 }),
+  film("exorcist", { title: "The Exorcist", uk: "Екзорцист", year: 1973, votes: 100 }),
+  film("exorcist-pope", { title: "The Pope's Exorcist", uk: "Екзорцист Ватикану", year: 2023, votes: 700 }),
+  film("part-two", { title: "Ring II", votes: 10 }),
+  film("part-three", { title: "Ring III", votes: 20 }),
+  film("cold-air", { title: "Холодне повітря" }),
+  film("hunger", { title: "Голод" }),
+  film("hotel", { title: "Ґотель жаху", votes: 10 }),
+  film("old-hotel", { title: "Забутий ґотель", votes: 100 }),
+  film("vampyr", { title: "Vampyr", aka: ["Vampir"] }),
+  film("dracula-2000", { title: "Dracula 2000", year: 2001, votes: 10 }),
+  film("dracula", { title: "Dracula", year: 2000, votes: 20 }),
+  film("dracula-old", { title: "Dracula", year: 1931, votes: 30 }),
   // Ще дві сторінки фільмів без рейтингу й тривалості.
   ...Array.from({ length: PAGE_SIZE * 2 }, (_, i) => film(`filler-${i}`, { tags: ["filler"] })),
 ];
@@ -137,8 +154,64 @@ test("решта сортувань", () => {
 
 test("сторінки не гублять і не повторюють фільмів, а завеликий номер веде на останню", () => {
   const pages = ["1", "2", "3"].map((page) => search({ page }));
-  assert.deepEqual(pages.map(({ films }) => films.length), [PAGE_SIZE, PAGE_SIZE, 6]);
+  assert.deepEqual(pages.map(({ films }) => films.length), [PAGE_SIZE, PAGE_SIZE, FILMS.length - PAGE_SIZE * 2]);
   assert.equal(new Set(pages.flatMap(({ films }) => films.map(({ id }) => id))).size, FILMS.length);
   assert.deepEqual(search({ page: "99" }), pages[2]);
-  assert.deepEqual(search({ q: "немає такого", page: "5" }), { total: 0, pages: 1, page: 1, films: [] });
+  assert.deepEqual(search({ q: "немає такого", page: "5" }), { total: 0, guessed: false, pages: 1, page: 1, films: [] });
+});
+
+test("різні написання знаходять ті самі фільми, а точно написана назва йде першою", () => {
+  assert.deepEqual(ids({ q: "Геловін" }), ["halloween", "halloween-new", "halloween-ends"]);
+  assert.deepEqual(ids({ q: "Хелловін" }), ["halloween-new", "halloween", "halloween-ends"]);
+  assert.deepEqual(ids({ q: "Гелловін" }), ["halloween", "halloween-new", "halloween-ends"]);
+  assert.equal(search({ q: "Гелловін" }).guessed, false);
+});
+
+test("в іншому написанні назва, що починається із запиту, теж вища за ту, де він посередині", () => {
+  assert.deepEqual(ids({ q: "готель" }), ["hotel", "old-hotel"]);
+});
+
+test("фільм із кількома схожими назвами показуємо один раз", () => {
+  assert.deepEqual(ids({ q: "vampor" }), ["vampyr"]);
+});
+
+test("інше написання шукаємо лише цілим словом", () => {
+  found({ q: "голод" }, ["hunger"]);
+});
+
+test("друга частина не стає третьою", () => {
+  assert.deepEqual(ids({ q: "ring iii" }), ["part-three"]);
+  assert.equal(ids({ q: "ring ii" })[0], "part-two");
+});
+
+test("помилка в назві: показуємо лише найсхожіше й кажемо про це", () => {
+  // «Екзотист» відоміший, але в ньому дві помилки, а не одна.
+  const { films, guessed } = search({ q: "Екзорсист" });
+  assert.deepEqual(films.map(({ id }) => id), ["exorcist", "exorcist-pope"], "назва без зайвих слів перша");
+  assert.equal(guessed, true);
+  assert.equal(search({ q: "Екзорцист" }).guessed, false);
+  assert.equal(search({}).guessed, false);
+});
+
+test("усі слова запиту мають бути схожі на слова однієї назви", () => {
+  found({ q: "Екзорсист Ватекану" }, ["exorcist-pope"]);
+  found({ q: "Екзорсист Кінець" }, []);
+});
+
+test("схожих не показуємо, якщо точну назву лише сховали фільтри", () => {
+  assert.deepEqual(search({ q: "Екзорцист", decade: "1950" }), { total: 0, guessed: false, pages: 1, page: 1, films: [] });
+  found({ q: "Екзорсист", decade: "1970" }, ["exorcist"]);
+});
+
+test("рік після назви звужує пошук, але лишається частиною назви там, де він у ній є", () => {
+  assert.deepEqual(ids({ q: "Хелловін 1978" }), ["halloween"]);
+  assert.deepEqual(ids({ q: "dracula (1931)" }), ["dracula-old"]);
+  assert.deepEqual(ids({ q: "Dracula 2000" }), ["dracula", "dracula-2000"]);
+  found({ q: "1978" }, []);
+});
+
+test("неправильний рік не заважає знайти фільм", () => {
+  const { films, guessed } = search({ q: "Екзорцист 1974" });
+  assert.deepEqual([films.map(({ id }) => id), guessed], [["exorcist", "exorcist-pope"], true]);
+  assert.deepEqual(ids({ q: "Екзорсист 1973" }), ["exorcist"]);
 });

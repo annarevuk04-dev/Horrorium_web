@@ -2,9 +2,11 @@ import "server-only";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { displayTitle } from "./labels";
+import { fold, typos } from "./spelling";
 import type { Film } from "./types";
 
-type Entry = { film: Film; names: string[]; haystack: string };
+/** folded: ті самі назви, зведені до одного написання. */
+type Entry = { film: Film; names: string[]; haystack: string; folded: string[]; foldedHaystack: string };
 
 export const PAGE_SIZE = 30;
 export const FIRST_DECADE = 1920; // усе, що раніше, теж потрапляє сюди
@@ -23,7 +25,9 @@ function load() {
   const films = JSON.parse(readFileSync(file, "utf8")) as Film[];
   const entries: Entry[] = films.map((film) => {
     const names = [film.title, film.original, film.uk, ...(film.aka ?? [])].filter((n): n is string => !!n).map(normalize);
-    return { film, names, haystack: names.join(" | ") };
+    const folded = names.map(fold);
+    // Пробіли по краях потрібні, щоб шукати ціле слово.
+    return { film, names, haystack: names.join(" | "), folded, foldedHaystack: ` ${folded.join(" | ")} ` };
   });
   return {
     films,
@@ -124,32 +128,103 @@ const COMPARE: Record<Sort, (a: Film, b: Film) => number> = {
   obscure: (a, b) => a.votes - b.votes || b.rating - a.rating,
 };
 
-/** Усі фільми, що підходять під пошук і фільтри, ще без порядку. */
-function matching(query: Query) {
-  const needle = normalize(query.q);
-  const words = needle ? needle.split(" ") : [];
-  const matches: { film: Film; exactness: number }[] = [];
+type Match = { film: Film; exactness: number };
 
-  // Запит із самих розділових знаків не має показувати весь архів.
-  if (query.q && !needle) return matches;
+/** Останнім словом запиту може бути рік: «сяйво 1980». Але «Dracula 2000» це вся назва, тож пробуємо обидва варіанти. */
+function readings(needle: string): { text: string; year?: number }[] {
+  const [, text, year] = needle.match(/^(.+) ((?:18|19|20)\d\d)$/) ?? [];
+  return year ? [{ text: needle }, { text, year: Number(year) }] : [{ text: needle }];
+}
 
-  for (const { film, names, haystack } of catalog().entries) {
-    if (film.rating < query.minRating) continue;
-    if (query.maxRuntime && !(film.runtime && film.runtime <= query.maxRuntime)) continue;
-    if (query.director && !film.directors.includes(query.director)) continue;
-    if (query.decade && decadeOf(film.year) !== query.decade) continue;
-    if (query.tag && !film.tags.includes(query.tag)) continue;
-    if (query.genre && !film.genres.includes(query.genre)) continue;
-    if (query.country && !film.countries.includes(query.country)) continue;
-    if (!words.every((word) => haystack.includes(word))) continue;
-    const exactness = !needle ? 0 : names.includes(needle) ? 2 : names.some((n) => n.startsWith(needle)) ? 1 : 0;
-    matches.push({ film, exactness });
+/** Фільми, у назвах яких є всі слова запиту, хоч би й в іншому написанні. */
+function named(needle: string) {
+  const asked = readings(needle).map((reading) => {
+    const folded = fold(reading.text);
+    const foldedWords = folded.split(" ");
+    // В іншому написанні шукаємо лише ціле слово, інакше «голод» знаходив би «Холодне повітря».
+    const words = reading.text.split(" ").map((word, i) => ({ word, folded: ` ${foldedWords[i]} ` }));
+    return { ...reading, folded, words };
+  });
+  const matches: Match[] = [];
+  for (const { film, names, haystack, folded, foldedHaystack } of catalog().entries) {
+    let exactness = -1;
+    for (const { text, year, folded: foldedText, words } of asked) {
+      if (year && film.year !== year) continue;
+      if (!words.every((item) => haystack.includes(item.word) || foldedHaystack.includes(item.folded))) continue;
+      exactness = Math.max(exactness,
+        names.includes(text) ? 4
+          : folded.includes(foldedText) ? 3
+            : names.some((name) => name.startsWith(text)) ? 2
+              : folded.some((name) => name.startsWith(foldedText)) ? 1 : 0);
+    }
+    if (exactness >= 0) matches.push({ film, exactness });
   }
   return matches;
 }
 
+/** Фільми з найсхожішими назвами, коли в запиті помилка. Неправильний рік теж рахуємо за одну помилку. */
+function similar(needle: string) {
+  const asked = readings(needle).map(({ text, year }) => ({
+    year,
+    // Ті самі слова трапляються в багатьох назвах, тож кожне порівнюємо один раз.
+    words: fold(text).split(" ").map((word) => ({ word, seen: new Map<string, number>() })),
+  }));
+  let best = Infinity;
+  let matches: Match[] = [];
+  for (const { film, folded } of catalog().entries) {
+    for (const { year, words } of asked) {
+      for (const name of folded) {
+        const parts = name.split(" ");
+        let mistakes = Number(!!year && film.year !== year);
+        for (const { word, seen } of words) {
+          let closest = Infinity;
+          for (const part of parts) {
+            let count = seen.get(part);
+            if (count === undefined) seen.set(part, (count = typos(word, part)));
+            if (count < closest) closest = count;
+          }
+          mistakes += closest;
+          if (mistakes > best) break;
+        }
+        if (mistakes === Infinity || mistakes > best) continue;
+        if (mistakes < best) [best, matches] = [mistakes, []];
+        // Назва без зайвих слів імовірніше саме та, яку шукають.
+        const exactness = Number(parts.length === words.length);
+        const last = matches.at(-1);
+        if (last?.film === film) last.exactness = Math.max(last.exactness, exactness);
+        else matches.push({ film, exactness });
+      }
+    }
+  }
+  return matches;
+}
+
+/** Усі фільми, що підходять під пошук і фільтри, ще без порядку. guessed: точної назви немає, це схожі. */
+function matching(query: Query): { matches: Match[]; guessed: boolean } {
+  const needle = normalize(query.q);
+  // Запит із самих розділових знаків не має показувати весь архів.
+  if (query.q && !needle) return { matches: [], guessed: false };
+
+  let matches = needle ? named(needle) : catalog().films.map((film) => ({ film, exactness: 0 }));
+  // Схожі шукаємо, лише коли такої назви немає в усьому каталозі, а не тоді, коли її сховали фільтри.
+  const guessed = !matches.length;
+  if (guessed) matches = similar(needle);
+
+  return {
+    guessed,
+    matches: matches.filter(({ film }) =>
+      film.rating >= query.minRating &&
+      (!query.maxRuntime || (!!film.runtime && film.runtime <= query.maxRuntime)) &&
+      (!query.director || film.directors.includes(query.director)) &&
+      (!query.decade || decadeOf(film.year) === query.decade) &&
+      (!query.tag || film.tags.includes(query.tag)) &&
+      (!query.genre || film.genres.includes(query.genre)) &&
+      (!query.country || film.countries.includes(query.country))),
+  };
+}
+
 export function searchCatalog(query: Query) {
-  const matches = matching(query);
+  const { matches, guessed } = matching(query);
   const compare = COMPARE[query.sort];
   // Для сортування за замовчуванням точний збіг назви важливіший за популярність.
   matches.sort((a, b) => (query.sort === "popular" ? b.exactness - a.exactness : 0) || compare(a.film, b.film));
@@ -158,6 +233,7 @@ export function searchCatalog(query: Query) {
   const page = Math.min(query.page, pages);
   return {
     total: matches.length,
+    guessed: guessed && matches.length > 0,
     pages,
     page,
     films: matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((match) => match.film),
@@ -172,7 +248,7 @@ const PICK_VOTES = 30;
 /** Випадковий фільм на вечір. drawn: уже витягнуті касети, останню витягнуто щойно. */
 export function pickFilm(query: Query, { only, seen, drawn }: { only?: Film[]; seen: string[]; drawn: string[] }) {
   const skip = new Set(seen);
-  let pool = only ?? matching(query).map(({ film }) => film).filter((film) => !skip.has(film.id));
+  let pool = only ?? matching(query).matches.map(({ film }) => film).filter((film) => !skip.has(film.id));
   if (!only && !query.q && !query.director) {
     const known = pool.filter((film) => film.votes >= PICK_VOTES);
     if (known.length) pool = known;

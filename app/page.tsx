@@ -46,7 +46,7 @@ function toParams(query: Query, change: { decade?: number | null; page?: number 
 
 async function Archive({ searchParams, title }: { searchParams: PageProps<"/">["searchParams"]; title: React.ReactNode }) {
   const query = parseQuery(await searchParams);
-  const { films, total, page, pages } = searchCatalog(query);
+  const { films, total, guessed, page, pages } = searchCatalog(query);
   const values: Values = {
     q: query.q,
     director: query.director ?? "",
@@ -69,6 +69,7 @@ async function Archive({ searchParams, title }: { searchParams: PageProps<"/">["
         <EveningPick search={toParams(query).slice(1)} rated={query.minRating > 0} />
         <div className="results-head" id="films">
           <p role="status">
+            {guessed && `Назви «${query.q}» немає, ось схожі. `}
             {total ? `Знайдено ${formatNumber(total)} ${plural(total, FILM_FORMS)}` : "Нічого не знайдено"}
             {query.director && `, режисура: ${query.director}`}
             {pages > 1 && `, сторінка ${formatNumber(page)} із ${formatNumber(pages)}`}
@@ -77,7 +78,7 @@ async function Archive({ searchParams, title }: { searchParams: PageProps<"/">["
         </div>
       </div>
       {total === 0 && (
-        <p>Спробуй оригінальну назву, прибери частину фільтрів або <Link href="/">повернись до всього архіву</Link>.</p>
+        <p>Перевір назву або спробуй оригінальну, прибери частину фільтрів або <Link href="/">повернись до всього архіву</Link>.</p>
       )}
 
       <ul className="grid">{films.map((film) => <FilmCard key={film.id} film={film} hideable />)}</ul>
